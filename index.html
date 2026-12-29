@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Reservas do clube (protótipo)</title>
+<title>Clube AV (proposta de novo site)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -36,7 +36,32 @@ button{cursor:pointer}
 
 .topo{background:var(--pinho);color:#fff}
 .topo .miolo{display:flex;align-items:center;gap:24px;min-height:64px}
-.marca{font-weight:700;font-size:1.15rem;line-height:1.1}
+[hidden]{display:none!important}
+.marca{font-weight:700;font-size:1.3rem;line-height:1.1;background:none;border:0;padding:10px 0;color:#fff;white-space:nowrap}
+.sai{background:none;border:0;color:#fff;text-decoration:underline;padding:10px 4px}
+.bt.am{background:var(--bola);border-color:var(--bola);color:var(--tinta)}
+.bt.am:hover{background:#ffd75a}
+.abre.site{padding-bottom:104px}
+.site+.miolo{margin-top:-72px}
+.clube{display:grid;gap:10px;padding:12px;background:#cfdcb9;border-radius:6px;grid-auto-rows:150px;grid-template-columns:repeat(6,1fr);grid-template-areas:"campo campo sint soc ten ten" "campo campo gin poli are are" "chu chu chu gou cen cen" "lago lago fes vip ara ara"}
+.lug{position:relative;border:0;padding:0;overflow:hidden;border-radius:3px;text-align:left;background:var(--pinho)}
+.lug .planta{position:absolute;inset:0;width:100%;height:calc(100% - 50px)}
+.lug span{position:absolute;inset:auto 0 0 0;height:50px;background:var(--pinho);color:#fff;padding:6px 10px;line-height:1.2;display:grid;align-content:center}
+.lug b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lug small{font-size:.88rem;color:#d3e4e1}
+.lug:hover span{background:var(--pinho2)}
+.lug:focus-visible{outline-offset:-3px;outline-color:var(--bola)}
+.sec2{margin-top:64px;scroll-margin-top:16px;outline:0}
+#mapa-clube{outline:0;scroll-margin-top:16px}
+.gr{font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.01em;margin-bottom:16px}
+.prog{display:grid;grid-template-columns:220px 1fr;gap:4px 20px;padding:14px 16px;border-top:1px solid var(--linha)}
+.prog:first-child{border-top:0}
+.cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;border-top:4px solid var(--pinho);padding-top:18px}
+.cont a{color:var(--saloes);display:inline-block;padding:8px 0}
+.pe{background:var(--pinho);color:#d3e4e1;margin:64px 0 -64px;padding:28px 0}
+.pe p{max-width:70ch}
+.login{max-width:440px;margin:36px auto;background:#fff;border-radius:6px;padding:26px 24px}
+.aten{background:#fbe7a8;border-radius:6px;padding:10px 14px;margin-top:14px}
 .nav{display:flex;gap:4px;margin-right:auto}
 .nav button{background:none;border:0;color:#d3e4e1;padding:10px 12px;border-radius:6px;font-weight:500}
 .nav button:hover{color:#fff}
@@ -163,7 +188,11 @@ legend{font-weight:500;padding:0;margin-bottom:6px}
   .nav button[aria-current=page]{box-shadow:inset 0 4px var(--bola)}
   .topo .miolo{justify-content:space-between;gap:10px}
   .perfil button{padding:6px 11px}
-  .marca{font-size:1.05rem}
+  .marca{font-size:1.15rem}
+  .topo .miolo{gap:6px}
+  .clube{grid-template-columns:1fr 1fr;grid-auto-rows:124px;gap:8px;padding:8px;grid-template-areas:"campo campo" "sint soc" "ten ten" "are poli" "gin gou" "chu chu" "lago lago" "cen cen" "fes vip" "ara ara"}
+  .prog{grid-template-columns:1fr}
+  .sec2{margin-top:44px}
   .grade{gap:12px}
   .esp,.esp.largo{flex:1 1 100%}
   .cb{display:none}
@@ -188,13 +217,14 @@ legend{font-weight:500;padding:0;margin-bottom:6px}
 </style>
 </head>
 <body>
-<div class="aviso"><div class="miolo"><span>Protótipo: pessoas e reservas são fictícias</span><button data-a="zerar">Recomeçar</button></div></div>
+<div class="aviso"><div class="miolo"><span>Proposta não oficial, com pessoas e reservas fictícias</span><button data-a="zerar">Recomeçar</button></div></div>
 <header class="topo escuro"><div class="miolo">
-  <div class="marca">Reservas do clube</div>
+  <button class="marca" data-a="site" aria-label="Clube AV, página inicial">Clube AV</button>
   <nav class="nav" id="nav" aria-label="Principal"></nav>
   <div class="perfil" role="group" aria-label="Ver como">
     <button data-a="perfil" data-v="assoc">Associado</button><button data-a="perfil" data-v="admin">Admin</button>
   </div>
+  <button class="bt am" id="bentrar" data-a="entrar">Entrar</button><button class="sai" id="bsair" data-a="sair">Sair</button>
 </div></header>
 <main id="app"></main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
@@ -313,7 +343,7 @@ function horas(g,d){ // areia: horário publicado; demais: suposição do protó
 function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}}
 function carregar(){try{const x=JSON.parse(localStorage.getItem(CH));if(x&&Math.abs(dif(HOJE,x.semente))<7)return x}catch(e){}return semear()}
 S=carregar();
-const V={perfil:'assoc',tela:'reservar',dia:HOJE,n:4,cat:'',mdia:HOJE,mcat:'',q:'',fst:'prox',fcat:'',pq:'',mes:HOJE.slice(0,7),tipo:'',aba:'restr'};
+const V={logado:false,pend:'',diaA:new Date().getDay(),perfil:'assoc',tela:'inicio',dia:HOJE,n:4,cat:'',mdia:HOJE,mcat:'',q:'',fst:'prox',fcat:'',pq:'',mes:HOJE.slice(0,7),tipo:'',aba:'restr'};
 const E=id=>S.esp.find(x=>x.id===id);
 const nomeU=o=>E(o.g).un[o.i];
 const ativo=o=>o.st!=='canc';
@@ -337,7 +367,7 @@ function planta(k){
   else if(k.startsWith('churras')){bg='#4b5a3c';const n=k==='churras'?5:3;
     for(const[a,b,r]of[[8,12,15],[60,88,17],[112,8,14],[190,86,18],[-20,70,18],[165,6,12],[225,20,17],[20,92,12]])x+=`<circle cx="${a}" cy="${b}" r="${r}" fill="#5d7049"/><circle cx="${a}" cy="${b}" r="${r*.35}" fill="#4b5a3c"/>`;
     const w=200/n;for(let i=0;i<n;i++){const o=i*w+w/2-15;x+=`<rect x="${o}" y="33" width="30" height="34" fill="#8a6a50"/><rect x="${o+3}" y="36" width="24" height="7" fill="#2f2620"/><rect x="${o+5}" y="38" width="20" height="3" fill="#f08a3c"/><rect x="${o+9}" y="48" width="12" height="14" fill="#e9d9c4"/>`}}
-  else{bg='#1d5c96';const n=+k.slice(1),co=n>8?6:n>4?4:n;const ro=n/co;x=`<rect x="22" y="10" width="156" height="80" fill="#2a6ba7" stroke="#fff" stroke-width="2"/><path d="M90 90h20" stroke="#1d5c96" stroke-width="4"/>`;
+  else{bg='#1d5c96';const n=+k.slice(1),co=n>8?6:n===6?3:n>4?4:n;const ro=n/co;x=`<rect x="22" y="10" width="156" height="80" fill="#2a6ba7" stroke="#fff" stroke-width="2"/><path d="M90 90h20" stroke="#1d5c96" stroke-width="4"/>`;
     for(let i=0;i<n;i++){const X=22+156/co*(i%co+.5),Y=10+80/ro*(Math.floor(i/co)+.5);x+=`<rect x="${X-6}" y="${Y-6}" width="12" height="12" fill="#fff"/>`;for(const[a,b]of[[0,-10],[0,10],[-10,0],[10,0]])x+=`<circle cx="${X+a}" cy="${Y+b}" r="2.4" fill="#bcd6ee"/>`}}
   return `<svg class="planta" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${x}</svg>`;
 }
@@ -347,7 +377,8 @@ const MENU={assoc:[['reservar','Reservar'],['minhas','Reservas'],['eventos','Eve
  admin:[['mapa','Mapa'],['todas','Reservas'],['portaria','Portaria'],['espacos','Espaços'],['regras','Regras'],['relatorios','Relatórios']]};
 function render(){
   document.querySelectorAll('.perfil button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V.perfil));
-  $('#nav').innerHTML=MENU[V.perfil].map(([k,n])=>`<button data-a="tela" data-v="${k}" ${V.tela===k?'aria-current="page"':''}>${n}</button>`).join('');
+  const st=noSite();$('.perfil').hidden=$('#bsair').hidden=st;$('#bentrar').hidden=!st||V.tela==='login';$('#bentrar').textContent=V.logado?'Reservas':'Entrar';
+  $('#nav').innerHTML=st?SITE.map(([k,n])=>`<button data-a="ir" data-v="${k}">${n}</button>`).join(''):MENU[V.perfil].map(([k,n])=>`<button data-a="tela" data-v="${k}" ${V.tela===k?'aria-current="page"':''}>${n}</button>`).join('');
   const sx=$('.dias')?.scrollLeft,m=$('.mapa'),mx=m&&[m.scrollLeft,m.scrollTop];
   $('#app').innerHTML=T[V.tela]();
   if(sx!=null&&$('.dias'))$('.dias').scrollLeft=sx;
@@ -637,6 +668,61 @@ Object.assign(A,{
  sFim(v){const x=S.susp.find(r=>r.id==v);mostra('Encerrar esta suspensão?',esc(x.who),`<p style="margin-top:14px">O associado volta a poder reservar agora.</p><div class="acoes"><button class="bt per" data-a="sFim2" data-v="${v}">Encerrar suspensão</button><button class="bt" data-a="fechar">Manter suspensão</button></div>`)},
  sFim2(v){const x=S.susp.find(r=>r.id==v);x.fim=HOJE;D.close();fim('Suspensão encerrada','Encerrou a suspensão de '+x.who)}
 });
+
+/* ---------- site público e login de demonstração ---------- */
+const AGENDA=[
+ ['Fim de ano no clube','Programação especial para os associados.','Dezembro'],
+ ['Réveillon 2027','A virada do ano no clube.','31 de dezembro'],
+ ['Colônia de férias','Recreação para as crianças, com professores na chegada e na saída.','2027'],
+ ['Excursão a Machu Picchu','Nove dias e oito noites pela antiga capital inca.','2027'],
+ ['Excursão a Bariloche','Sete dias de passeios pela Patagônia argentina.','2027'],
+ ['Batel Run','Corrida de rua com inscrição pelo clube.','2027']];
+const AULAS=[
+ [[1,2,3,4,5],'Musculação','A partir das 6h','Associados','Gratuita'],
+ [[1,2,3,4,5],'Beach tennis','14h30 às 21h30','Bolas e raquetes no almoxarifado','Gratuito'],
+ [[2,4],'Treinamento funcional','17h30','25 alunos por turma, com lista de espera','Gratuito'],
+ [[4],'Ballet baby','19h','3 e 4 anos, filhos de associados','R$ 56,00 por mês'],
+ [[6],'Escolinha de futsal','9h às 12h','5 a 14 anos, com lista de espera','Gratuita'],
+ [[6],'Ballet','9h às 12h','5 a 13 anos, filhos de associados','R$ 56,00 por mês'],
+ [[6],'Pescaria no lago','9h às 12h e 13h30 às 17h30','Associados e convidados','Gratuita'],
+ [[6,0],'Beach tennis','8h às 17h','Bolas e raquetes no almoxarifado','Gratuito'],
+ [[6,0],'Recreação no Container','12h30 às 17h30','Crianças de até 12 anos','Gratuita']];
+const SITE=[['mapa-clube','Espaços'],['agenda','Agenda'],['aulas','Esportes'],['contato','Contato']];
+const noSite=()=>V.tela==='inicio'||V.tela==='login';
+const hojeTxt=g=>{if(g.fechado)return 'Fechado';
+  if(g.modo==='dia'){const n=g.un.filter((_,i)=>livreD(g,i,HOJE)).length;return g.un.length>1?(n?pl(n,'livre hoje','livres hoje'):'Lotado hoje'):n?'Livre hoje':'Reservado hoje'}
+  let n=0;for(let h=ABRE;h<FECHA;h++)if(g.un.some((_,i)=>livreH(g,i,HOJE,h)))n++;return n?pl(n,'horário hoje','horários hoje'):'Sem horário hoje'};
+const LAGO=`<svg class="planta" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="100" fill="#5d8a4c"/><path d="M34 52c0-26 34-36 68-32s72 8 66 34-40 30-74 28-60-6-60-30z" fill="#5aa5b8" stroke="#dcb970" stroke-width="5"/><path d="M70 42q8-5 16 0M108 58q8-5 16 0M84 64q6-4 12 0" fill="none" stroke="#d6edf2" stroke-width="2"/></svg>`;
+T.inicio=()=>`<section class="abre escuro site"><div class="miolo"><h1>Seu clube, visto de cima</h1><p>Toque em um espaço para ver capacidade, valor e o que está livre hoje.</p><div class="acoes"><button class="bt am" data-a="entrar">${V.logado?'Ir para as reservas':'Entrar para reservar'}</button></div></div></section>
+ <div class="miolo"><section id="mapa-clube" tabindex="-1" aria-label="Mapa do clube"><div class="clube">${S.esp.map(g=>`<button class="lug" style="grid-area:${g.id}" data-a="lugar" data-v="${g.id}">${planta(g.pl)}<span><b>${esc(g.nome)}</b><small>${hojeTxt(g)}</small></span></button>`).join('')}<button class="lug" style="grid-area:lago" data-a="lugar" data-v="lago">${LAGO}<span><b>Lago e área verde</b><small>Pescaria aos sábados</small></span></button></div><p class="muted" style="margin-top:10px">Mapa ilustrativo, fora de escala. A disponibilidade é fictícia.</p></section>
+ <section id="agenda" class="sec2" tabindex="-1"><h2 class="gr">Próximos programas</h2><div class="lista">${AGENDA.map(([t,p,q])=>`<div class="prog"><b>${q}</b><div><h3>${t}</h3><p class="muted">${p}</p></div></div>`).join('')}</div></section>
+ <section id="aulas" class="sec2" tabindex="-1"><h2 class="gr">O que tem no clube em cada dia</h2><div class="abas" role="group" aria-label="Dia da semana">${[1,2,3,4,5,6,0].map(d=>`<button data-a="diaA" data-v="${d}" aria-pressed="${V.diaA===d}">${cap(SEMANA[d])}</button>`).join('')}</div><div class="lista">${AULAS.filter(a=>a[0].includes(V.diaA)).map(a=>`<div class="prog"><b>${a[2]}</b><div><h3>${a[1]}</h3><p class="muted">${a[3]}. ${a[4]}.</p></div></div>`).join('')}</div></section>
+ <section id="contato" class="sec2" tabindex="-1"><h2 class="gr">Visite ou fale com o clube</h2><div class="cont"><div><h3>Endereço</h3><p>Rua Eduardo Sprada, 6447<br>Cidade Industrial, Curitiba</p></div><div><h3>Escritório</h3><p>Durante a semana, 9h às 21h30<br>Fins de semana e feriados, 9h às 18h<br><a href="tel:+554133178990">(41) 3317-8990</a></p></div><div><h3>Portaria</h3><p><a href="tel:+554134055999">(41) 3405-5999</a></p></div></div></section></div>
+ <footer class="pe escuro"><div class="miolo"><p>Proposta de novo visual, sem vínculo oficial. Horários e valores vieram do site do clube em dezembro de 2026 e podem mudar.</p></div></footer>`;
+T.login=()=>`<div class="miolo"><form class="login" id="flogin" autocomplete="off" novalidate><h1>Entrar</h1><p class="aten"><b>Login de demonstração.</b> Digite qualquer coisa. Não use sua senha verdadeira: nada do que você digitar aqui é conferido, salvo ou enviado.</p>
+ <label class="campo">Usuário fictício<input id="lu" autocomplete="off" maxlength="40" placeholder="Ex.: teste"></label><label class="campo">Senha fictícia<input id="ls" type="password" autocomplete="off" maxlength="40" placeholder="Ex.: 1234"></label>
+ <fieldset><legend>Entrar como</legend><div class="ops" style="grid-template-columns:1fr 1fr"><button type="button" class="op" data-a="lperfil" data-v="assoc" aria-pressed="${V.perfil==='assoc'}">Associado</button><button type="button" class="op" data-a="lperfil" data-v="admin" aria-pressed="${V.perfil==='admin'}">Administrador</button></div></fieldset>
+ <p class="err" id="lerr" role="alert"></p><div class="acoes"><button class="bt pri" type="submit">Entrar</button><button class="bt" type="button" data-a="site">Voltar ao site</button></div></form></div>`;
+const sessao=v=>{try{v?sessionStorage.setItem('demo-perfil',v):sessionStorage.removeItem('demo-perfil')}catch(e){}};
+const perfil0=A.perfil;
+Object.assign(A,{
+ perfil(v){sessao(v);V.logado=true;perfil0(v)},
+ site(){V.tela='inicio';render();scrollTo(0,0)},
+ entrar(){if(V.logado)return A.tela(MENU[V.perfil][0][0]);V.tela='login';render();scrollTo(0,0);$('#lu').focus()},
+ sair(){sessao();V.logado=false;V.pend='';A.site()},
+ lperfil(v){V.perfil=v;document.querySelectorAll('[data-a=lperfil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))},
+ ir(v){if(V.tela!=='inicio'){V.tela='inicio';render()}const e=document.getElementById(v);e.scrollIntoView();e.focus({preventScroll:true})},
+ diaA(v){V.diaA=+v;render();$(`[data-a=diaA][data-v="${v}"]`).focus({preventScroll:true})},
+ lugar(v){
+  if(v==='lago')return mostra('Lago e área verde','Perto das churrasqueiras','<p style="margin-top:14px">Trilhas de fácil acesso, jardins e um lago com peixes. A pescaria é gratuita para associados e convidados, aos sábados, das 9h às 12h e das 13h30 às 17h30.</p>');
+  const g=E(v);mostra(esc(g.nome),g.obs?esc(g.obs):CAT[g.cat],`<div class="conta num"><div><span>Capacidade</span><b>${g.cap} pessoas</b></div>${g.un.length>1?`<div><span>Quantidade</span><b>${g.un.length}</b></div>`:''}<div><span>Valor</span><b>${preco(g)}</b></div><div><span>Cancelar sem multa</span><b>${prazo(g)}</b></div><div><span>Situação</span><b>${hojeTxt(g)}</b></div></div><div class="acoes"><button class="bt pri" data-a="querer" data-v="${v}" ${g.fechado?'disabled':''}>${V.logado?'Reservar':'Entrar para reservar'}</button></div>`)},
+ querer(v){D.close();V.pend=v;if(V.logado)A.pendente();else{V.perfil='assoc';A.entrar()}},
+ pendente(){const v=V.pend;V.pend='';V.dia=HOJE;A.perfil('assoc');if(v)abrir(v)}
+});
+document.addEventListener('submit',ev=>{if(ev.target.id!=='flogin')return;ev.preventDefault();
+  if(!$('#lu').value.trim()||!$('#ls').value){$('#lerr').textContent='Digite algo nos dois campos. Pode ser qualquer coisa.';return}
+  V.perfil==='assoc'&&V.pend?A.pendente():(V.pend='',A.perfil(V.perfil))});
+try{const p=sessionStorage.getItem('demo-perfil');if(MENU[p]){V.logado=true;V.perfil=p;V.tela=MENU[p][0][0]}}catch(e){}
 render();
 </script>
 </body>
