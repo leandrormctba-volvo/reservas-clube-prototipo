@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reservas do clube (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pinho:#0f3b3f; --pinho2:#1b555a; --tinta:#10302f; --suave:#4b6664; --fundo:#e8f0ee; --papel:#fff;
+  --linha:#c5d5d2; --bola:#f4c534; --erro:#a3271f;
+  --campos:#2f7d4f; --quadras:#b0502d; --churras:#5b4636; --saloes:#1d5c96;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:400 16px/1.5 "Familjen Grotesk","Segoe UI",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(1.8rem,5vw,2.9rem);line-height:1.08;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.35rem;line-height:1.2;font-weight:700}
+h3{font-size:1.1rem;line-height:1.25;font-weight:700}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #1d5c96;outline-offset:2px}
+.escuro :focus-visible{outline-color:var(--bola)}
+.miolo{width:min(1180px,100% - 32px);margin-inline:auto}
+.muted{color:var(--suave)}
+.num{font-variant-numeric:tabular-nums}
+
+.aviso{background:var(--bola);font-size:.9rem;font-weight:500}
+.aviso .miolo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+.aviso button{background:none;border:0;text-decoration:underline;padding:4px;white-space:nowrap}
+
+.topo{background:var(--pinho);color:#fff}
+.topo .miolo{display:flex;align-items:center;gap:24px;min-height:64px}
+.marca{font-weight:700;font-size:1.15rem;line-height:1.1}
+.nav{display:flex;gap:4px;margin-right:auto}
+.nav button{background:none;border:0;color:#d3e4e1;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav button:hover{color:#fff}
+.nav button[aria-current=page]{color:#fff;box-shadow:inset 0 -3px var(--bola);border-radius:0}
+.perfil{display:flex;border:1px solid #6d9693;border-radius:999px;padding:3px}
+.perfil button{border:0;background:none;color:#fff;border-radius:999px;padding:6px 14px;font-weight:500;font-size:.95rem}
+.perfil button[aria-pressed=true]{background:#fff;color:var(--pinho)}
+
+.abre{background:var(--pinho);color:#fff;padding:28px 0 32px}
+.abre p{color:#d3e4e1;margin-top:8px;max-width:60ch}
+.dias{display:flex;gap:6px;overflow-x:auto;margin-top:22px;padding:4px 4px 10px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:#6d9693 transparent}
+.dia{flex:0 0 60px;border:1px solid #49767a;background:transparent;color:#fff;border-radius:10px;padding:8px 0;display:grid;justify-items:center;line-height:1.15}
+.dia span{font-size:.85rem;color:#d3e4e1}
+.dia b{font-size:1.4rem}
+.dia.fds{background:var(--pinho2)}
+.dia[aria-pressed=true]{background:var(--bola);border-color:var(--bola);color:var(--tinta)}
+.dia[aria-pressed=true] span{color:var(--tinta)}
+.busca{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:12px;align-items:end}
+.busca label{display:grid;gap:4px;font-size:.95rem}
+.busca input,.busca select{background:#fff;color:var(--tinta)}
+
+input,select{border:1px solid #8aa5a1;border-radius:8px;padding:10px 12px;min-height:44px;background:#fff;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--pinho)}
+.bt{border:1px solid var(--pinho);background:#fff;color:var(--pinho);border-radius:8px;padding:9px 16px;min-height:44px;font-weight:600}
+.bt:hover{background:var(--fundo)}
+.bt.pri{background:var(--pinho);color:#fff}
+.bt.pri:hover{background:var(--pinho2)}
+.bt.per{border-color:var(--erro);color:var(--erro)}
+.bt[disabled]{opacity:.45;cursor:not-allowed}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+main{padding-bottom:64px}
+.sec{margin-top:32px}
+.cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 16px}
+.cab p{margin-top:4px}
+
+.grade{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px}
+.esp{flex:1 1 340px;min-width:0;border:0;background:var(--papel);text-align:left;padding:0;border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.esp.largo{flex:2 1 560px}
+.esp .planta{height:138px;width:100%;display:block}
+.esp:hover .planta{filter:brightness(1.08)}
+.esp .txt{padding:14px 16px 16px;display:grid;gap:3px;width:100%}
+.esp .linha{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.esp.cheio .planta{filter:grayscale(.85) opacity(.55)}
+.regua{display:flex;gap:2px;margin-top:9px}
+.regua i{flex:1;height:9px;background:var(--cor)}
+.regua i.oc{background:#d3dedc}
+.reguatxt{display:flex;justify-content:space-between;font-size:.85rem;color:var(--suave)}
+
+.lista{background:var(--papel);border-radius:4px;margin-top:14px}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;padding:14px 16px;border-top:1px solid var(--linha)}
+.item:first-child{border-top:0}
+.data{border-left:5px solid var(--cor);padding-left:10px;line-height:1.1}
+.data b{font-size:1.55rem;display:block}
+.data span{font-size:.9rem}
+.selo{display:inline-block;border-radius:4px;padding:1px 8px;font-size:.9rem;font-weight:500;background:#d9e8e4}
+.selo.am{background:#fbe7a8}.selo.ve{background:#f3d5d0;color:#7d1c16}
+.vazio{background:var(--papel);border-radius:4px;padding:28px 20px;margin-top:14px}
+.vazio .bt{margin-top:14px}
+
+.mapa{background:var(--papel);overflow:auto;border-radius:4px;max-height:74vh}
+.mapa .in{min-width:940px}
+.ml{display:grid;grid-template-columns:172px 1fr;border-top:1px solid var(--linha)}
+.ml .nome{position:sticky;left:0;background:#fff;z-index:2;padding:7px 12px;border-right:1px solid var(--linha);font-weight:500;font-size:.95rem;border-left:5px solid var(--cor)}
+.ml .trilho{position:relative;min-height:38px;cursor:copy;background-image:linear-gradient(90deg,var(--linha) 1px,transparent 1px);background-size:calc(100%/14) 100%}
+.ml.hd{position:sticky;top:0;z-index:4;border-top:0;background:#fff;border-bottom:1px solid var(--linha)}
+.ml.hd .nome{border-left-color:#fff;z-index:5}
+.ml.hd .trilho{cursor:default;display:grid;grid-template-columns:repeat(14,1fr);background:none;font-size:.9rem;align-items:center;min-height:36px}
+.ml.hd .trilho span{padding-left:4px}
+.blc{position:absolute;top:3px;bottom:3px;border:0;border-radius:3px;background:var(--cor);color:#fff;text-align:left;padding:0 7px;font-size:.88rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blc:hover{filter:brightness(1.15);z-index:1}
+.blc.bloq{color:var(--tinta);background:repeating-linear-gradient(135deg,#d5dedc 0 7px,#eaf0ee 7px 14px)}
+.agora{position:absolute;top:0;bottom:0;width:2px;background:#d01f1f;pointer-events:none}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0;font-size:.95rem}
+.leg i{display:inline-block;width:14px;height:14px;background:var(--cor);margin-right:6px;vertical-align:-2px;border-radius:2px}
+
+.filtros{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filtros label{display:grid;gap:4px;font-size:.95rem;flex:0 1 180px}
+.filtros label.g{flex:1 1 240px}
+.so{display:none}
+.tab{background:var(--papel);border-radius:4px;overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--linha);vertical-align:middle}
+thead th{border-top:0;font-weight:600;color:var(--suave);white-space:nowrap}
+td.r,th.r{text-align:right}
+.barra{height:14px;background:#dfe9e7;min-width:120px}
+.barra i{display:block;height:100%;background:var(--pinho2)}
+.resumo{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:1.05rem}
+.resumo b{font-size:1.25rem}
+
+dialog{border:0;padding:0;width:min(560px,100%);max-height:92dvh;border-radius:10px;color:var(--tinta);background:#fff}
+dialog::backdrop{background:rgba(8,32,34,.62)}
+.dlg{padding:20px 22px 24px}
+.dlgt{display:flex;justify-content:space-between;gap:16px;align-items:start}
+.fecha{border:0;background:var(--fundo);width:44px;height:44px;border-radius:50%;font-size:1.3rem;flex:none;line-height:1}
+.campo{display:grid;gap:5px;margin-top:16px;font-weight:500}
+fieldset{border:0;padding:0;margin:16px 0 0}
+legend{font-weight:500;padding:0;margin-bottom:6px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+.op{border:1px solid #8aa5a1;background:#fff;border-radius:6px;min-height:44px;padding:4px 6px;font-weight:500}
+.op[aria-pressed=true]{background:var(--pinho);border-color:var(--pinho);color:#fff}
+.op[disabled]{background:#eef2f1;border-color:#e0e8e6;color:#6d8280;text-decoration:line-through;cursor:not-allowed}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.conta{background:var(--fundo);border-radius:6px;padding:12px 14px;margin-top:18px}
+.conta div{display:flex;justify-content:space-between;gap:12px}
+.conta .tot{font-size:1.25rem;font-weight:700}
+.err{color:var(--erro);font-weight:500;margin-top:12px}
+.conv{border-top:1px solid var(--linha);padding:10px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.qr{width:200px;height:200px;margin:18px auto 10px;display:block}
+.cod{text-align:center;font-size:1.5rem;font-weight:700;letter-spacing:.06em}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:12px 20px;border-radius:8px;max-width:calc(100% - 32px);z-index:50;visibility:hidden}
+#toast.on{visibility:visible}
+
+@media(max-width:760px){
+  body{padding-bottom:70px}
+  .nav{position:fixed;inset:auto 0 0 0;background:var(--pinho);z-index:20;justify-content:space-around;gap:0;margin:0;padding-bottom:env(safe-area-inset-bottom)}
+  .nav button{flex:1;padding:16px 2px;font-size:.88rem}
+  .nav button[aria-current=page]{box-shadow:inset 0 4px var(--bola)}
+  .topo .miolo{justify-content:space-between;gap:10px}
+  .perfil button{padding:6px 11px}
+  .marca{font-size:1.05rem}
+  .grade{gap:12px}
+  .esp,.esp.largo{flex:1 1 100%}
+  .cb{display:none}
+  .nav button:nth-child(5){padding-right:6px}
+  .esp .planta{height:104px}
+  .item{grid-template-columns:56px 1fr;gap:12px}
+  .item>.bt{grid-column:2;justify-self:start}
+  .ml{grid-template-columns:118px 1fr}
+  .ml .nome{padding:7px 8px;font-size:.88rem}
+  dialog{margin:auto 0 0;max-width:100%;border-radius:14px 14px 0 0}
+  #toast{bottom:84px;width:max-content}
+  .so{display:inline}
+  .cartoes thead{display:none}
+  .cartoes tr{display:grid;grid-template-columns:2fr 3fr;padding:12px 14px;border-top:1px solid var(--linha);gap:2px 12px}
+  .cartoes td{border:0;padding:0}
+  .cartoes td.r{text-align:left}
+}
+@media(prefers-reduced-motion:no-preference){
+  dialog[open]{animation:sobe .2s ease-out}
+  @keyframes sobe{from{transform:translateY(24px);opacity:.4}}
+}
+</style>
+</head>
+<body>
+<div class="aviso"><div class="miolo"><span>Protótipo: pessoas e reservas são fictícias</span><button data-a="zerar">Recomeçar</button></div></div>
+<header class="topo escuro"><div class="miolo">
+  <div class="marca">Reservas do clube</div>
+  <nav class="nav" id="nav" aria-label="Principal"></nav>
+  <div class="perfil" role="group" aria-label="Ver como">
+    <button data-a="perfil" data-v="assoc">Associado</button><button data-a="perfil" data-v="admin">Admin</button>
+  </div>
+</div></header>
+<main id="app"></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const mais=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const HOJE=iso(new Date());
+const dif=(a,b)=>Math.round((dt(a)-dt(b))/864e5);
+const fmt=(s,o)=>dt(s).toLocaleDateString('pt-BR',o);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const longo=s=>cap(fmt(s,{weekday:'long',day:'numeric',month:'long'}));
+const curto=s=>fmt(s,{day:'2-digit',month:'2-digit',year:'numeric'});
+const sem=s=>fmt(s,{weekday:'short'}).replace('.','');
+const rs=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const hh=h=>h+'h';
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+
+/* ---------- espaços: capacidade, valores e prazos publicados no site do clube ----------
+   modo 'hora' = por horário; 'dia' = dia inteiro. prazo = dias de antecedência p/ cancelar */
+const CAT={campos:'Campos',quadras:'Quadras',churras:'Churrasqueiras',saloes:'Salões'};
+const BASE=[
+ {id:'campo',nome:'Campo de Futebol',cat:'campos',un:['Campo de Futebol'],cap:45,modo:'hora',conv:22,taxa:0,prazo:1,pl:'campo'},
+ {id:'sint',nome:'Futebol Sintético',cat:'campos',un:['Futebol Sintético'],cap:30,modo:'hora',conv:11,taxa:0,prazo:1,pl:'campo'},
+ {id:'soc',nome:'Futebol Society',cat:'campos',un:['Futebol Society'],cap:30,modo:'hora',conv:11,taxa:0,prazo:1,pl:'campo'},
+ {id:'gin',nome:'Ginásio',cat:'quadras',un:['Ginásio'],cap:30,modo:'hora',conv:11,taxa:0,prazo:1,pl:'quadra',obs:'Futsal, basquete e vôlei'},
+ {id:'poli',nome:'Quadra Poliesportiva',cat:'quadras',un:['Poliesportiva'],cap:20,modo:'hora',conv:0,taxa:0,prazo:0,pl:'quadra',obs:'Futsal, basquete e vôlei ao ar livre'},
+ {id:'ten',nome:'Quadras de Tênis',cat:'quadras',un:['Tênis 1 (saibro)','Tênis 2 (saibro)','Tênis 3 (claytech)','Tênis 4 (claytech)'],cap:4,modo:'hora',conv:0,taxa:0,prazo:1,pl:'tenis',largo:1},
+ {id:'are',nome:'Quadras de Areia',cat:'quadras',un:['Areia 1 (futevôlei)','Areia 2 (beach tennis)'],cap:4,modo:'hora',conv:0,taxa:0,prazo:0,pl:'areia'},
+ {id:'chu',nome:'Churrasqueiras do bosque',cat:'churras',un:Array.from({length:13},(_,i)=>'Churrasqueira '+(i+1)),cap:25,modo:'dia',conv:0,taxa:60,prazo:1,pl:'churras',largo:1,obs:'Kit de utensílios incluso'},
+ {id:'gou',nome:'Espaços Gourmet',cat:'churras',un:['Gourmet 1','Gourmet 2','Gourmet 3','Gourmet 4 (quiosque)'],cap:40,modo:'dia',conv:0,taxa:100,prazo:3,pl:'churras2',obs:'Kit de utensílios incluso'},
+ {id:'cen',nome:'Centro de Eventos',cat:'saloes',un:['Centro de Eventos'],cap:300,modo:'dia',conv:0,taxa:1400,meia:955,prazo:60,pl:'m12',largo:1,obs:'Alimentação só com o fornecedor oficial'},
+ {id:'fes',nome:'Salão de Festas',cat:'saloes',un:['Salão de Festas'],cap:140,modo:'dia',conv:0,taxa:510,prazo:60,pl:'m8',obs:'Cozinha, churrasqueira e forno a lenha'},
+ {id:'vip',nome:'Salão VIP',cat:'saloes',un:['Salão VIP'],cap:100,modo:'dia',conv:0,taxa:370,prazo:60,pl:'m6',obs:'Ao lado do Auditório VIP'},
+ {id:'ara',nome:'Salão Araucária',cat:'saloes',un:['Salão Araucária'],cap:48,modo:'dia',conv:0,taxa:235,prazo:60,pl:'m4',largo:1,obs:'Perto do bosque, com cozinha completa'},
+];
+const EVENTOS=[
+ {id:'e1',nome:'Torneio interno de tênis',dias:12,local:'Quadras de Tênis',val:0,vagas:9},
+ {id:'e2',nome:'Baile de verão',dias:26,local:'Centro de Eventos',val:45,vagas:62},
+ {id:'e3',nome:'Noite de truco',dias:17,local:'Espaço Soccer',val:0,vagas:14},
+ {id:'e4',nome:'Excursão de um dia à serra',dias:40,local:'Saída da portaria',val:120,vagas:5},
+];
+const PESSOAS=['Alice Modelo','Bruno Exemplo','Carla Fictícia','Diego Modelo','Elisa Exemplo','Fábio Fictício','Gabi Modelo','Hugo Exemplo','Iara Fictícia','Jonas Modelo','Karen Exemplo','Lucas Fictício'];
+const EU={nome:'Marina Exemplo',mat:'900001'};
+const ABRE=8,FECHA=22;
+
+/* ---------- estado ---------- */
+const CH='reservas-prototipo-1';
+let S;
+function semear(){
+  let r=20261;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
+  const st={semente:HOJE,esp:JSON.parse(JSON.stringify(BASE)),res:[],ev:[],log:[],seq:1};
+  const eu=new Set();
+  const add=(g,i,d,s,e,p,mat,n,c)=>{
+    const val=g.modo==='dia'?g.taxa:c*g.conv*(e-s);
+    const o={id:st.seq++,g:g.id,i,d,s,e,who:p,mat,n,c,val,st:'ok',conv:[]};
+    st.res.push(o);return o;
+  };
+  const conv=(o,q,ok)=>{for(let k=0;k<q;k++)o.conv.push({nome:'Convidado '+PESSOAS[Math.floor(rnd()*12)].split(' ')[0],tel:'(41) 90000-00'+String(10+k),st:ok||rnd()<.7?'Confirmado':'Aguardando',cod:cod(o.id,k),ent:false})};
+  // reservas da associada de exemplo
+  const G=id=>st.esp.find(x=>x.id===id);
+  let sab=HOJE;while(dt(sab).getDay()!==6||dif(sab,HOJE)<3)sab=mais(sab,1);
+  const a=add(G('chu'),6,sab,9,FECHA,EU.nome,EU.mat,18,10);conv(a,3);
+  add(G('ten'),2,mais(HOJE,2),19,20,EU.nome,EU.mat,4,1);
+  add(G('fes'),0,mais(sab,70),9,FECHA,EU.nome,EU.mat,90,70);
+  add(G('sint'),0,mais(HOJE,-9),20,21,EU.nome,EU.mat,14,6);
+  add(G('gou'),1,mais(HOJE,-20),9,FECHA,EU.nome,EU.mat,30,20);
+  for(const o of st.res)eu.add(o.g+o.i+o.d);
+  for(let k=-35;k<=75;k++){
+    const d=mais(HOJE,k),w=dt(d).getDay(),f=w===0||w===6;
+    const perto=k<8?1:Math.max(.12,1-k/50);
+    for(const g of st.esp)g.un.forEach((_,i)=>{
+      if(eu.has(g.id+i+d))return;
+      const pes=()=>{const x=Math.floor(rnd()*12);return[PESSOAS[x],'9001'+String(x+10)]};
+      if(g.modo==='dia'){
+        if(rnd()<(f?.62:.12)*perto){const[p,m]=pes();const n=Math.ceil(g.cap*(.4+rnd()*.6));const o=add(g,i,d,9,FECHA,p,m,n,Math.floor(n*.6));if(k===0)conv(o,2+Math.floor(rnd()*3),true)}
+      }else{
+        const[ab,fe]=horas(g,d);
+        for(let h=ab;h<fe;h++)if(rnd()<((f?h<13:h>=18)?.5:.1)*perto){
+          const e=rnd()<.3&&h+2<=fe?h+2:h+1;const[p,m]=pes();const n=Math.max(2,Math.ceil(g.cap*(.4+rnd()*.5)));
+          const o=add(g,i,d,h,e,p,m,n,Math.floor(n*.3));if(k===0&&o.c)conv(o,Math.min(o.c,2),true);h=e-1;
+        }
+      }
+    });
+  }
+  const livre=st.esp.find(x=>x.id==='gin');
+  st.res=st.res.filter(o=>!(o.g==='gin'&&o.d===HOJE&&o.s<14&&o.e>10));
+  st.res.push({id:st.seq++,g:livre.id,i:0,d:HOJE,s:10,e:14,who:'Troca de lâmpadas',mat:'',n:0,c:0,val:0,st:'bloq',conv:[]});
+  return st;
+}
+function cod(id,k){return 'AV'+String((id*7919+k*631)%900000+100000)}
+function horas(g,d){ // areia: horário publicado; demais: suposição do protótipo
+  const w=dt(d).getDay(),f=w===0||w===6;
+  if(g.id==='are')return f?[8,17]:[15,21];
+  return[ABRE,FECHA];
+}
+function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}}
+function carregar(){try{const x=JSON.parse(localStorage.getItem(CH));if(x&&Math.abs(dif(HOJE,x.semente))<7)return x}catch(e){}return semear()}
+S=carregar();
+const V={perfil:'assoc',tela:'reservar',dia:HOJE,n:4,cat:'',mdia:HOJE,mcat:'',q:'',fst:'prox',fcat:'',pq:'',mes:HOJE.slice(0,7),tipo:''};
+const E=id=>S.esp.find(x=>x.id===id);
+const nomeU=o=>E(o.g).un[o.i];
+const ativo=o=>o.st!=='canc';
+const doDia=(g,i,d)=>S.res.filter(o=>o.g===g&&o.i===i&&o.d===d&&ativo(o));
+const choca=(g,i,d,s,e)=>S.res.some(o=>o.g===g&&o.i===i&&o.d===d&&ativo(o)&&o.s<e&&o.e>s);
+const passou=(d,h)=>d<HOJE||(d===HOJE&&h<=new Date().getHours());
+const livreH=(g,i,d,h)=>{const[a,f]=horas(g,d);return h>=a&&h<f&&!passou(d,h)&&!choca(g.id,i,d,h,h+1)};
+const livreD=(g,i,d)=>d>=HOJE&&!choca(g.id,i,d,ABRE,FECHA);
+const reg=t=>{S.log.unshift({q:new Date().toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}),p:V.perfil==='admin'?'Administrador de exemplo':EU.nome,t});S.log.length=Math.min(S.log.length,60)};
+const quando=o=>E(o.g).modo==='dia'&&o.st!=='bloq'?'dia inteiro':hh(o.s)+' às '+hh(o.e);
+
+/* ---------- plantas vistas de cima ---------- */
+function planta(k){
+  const l='fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"';
+  const R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${l}/>`,L=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" ${l}/>`,C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" ${l}/>`;
+  let bg,x='';
+  if(k==='campo'){bg='#2f7d4f';for(let i=0;i<10;i+=2)x+=`<rect x="${i*30-50}" width="30" height="100" fill="#37895a"/>`;x+=R(35,12,130,76)+L(100,12,100,88)+C(100,50,12)+R(35,30,20,40)+R(145,30,20,40)+R(35,40,8,20)+R(157,40,8,20)}
+  else if(k==='quadra'){bg='#b0502d';x=`<rect x="45" y="18" width="110" height="64" fill="#c8683f"/>`+R(45,18,110,64)+L(100,18,100,82)+C(100,50,10)+`<path d="M45 28a22 22 0 0 1 0 44M155 28a22 22 0 0 0 0 44" ${l}/>`}
+  else if(k==='tenis'){bg='#a34a2a';const q=(o,c)=>`<rect x="${o-8}" y="16" width="86" height="68" fill="${c}"/>`+R(o,25,70,50)+L(o,32,o+70,32)+L(o,68,o+70,68)+L(o+35,21,o+35,79)+L(o+17,32,o+17,68)+L(o+53,32,o+53,68)+L(o+17,50,o+53,50);x=q(19,'#bd5c38')+q(111,'#bd5c38')}
+  else if(k==='areia'){bg='#c79f57';x=`<rect x="40" y="16" width="120" height="68" fill="#dcb970"/>`+R(52,26,96,48)+L(100,20,100,80)}
+  else if(k.startsWith('churras')){bg='#4b5a3c';const n=k==='churras'?5:3;
+    for(const[a,b,r]of[[8,12,15],[60,88,17],[112,8,14],[190,86,18],[-20,70,18],[165,6,12],[225,20,17],[20,92,12]])x+=`<circle cx="${a}" cy="${b}" r="${r}" fill="#5d7049"/><circle cx="${a}" cy="${b}" r="${r*.35}" fill="#4b5a3c"/>`;
+    const w=200/n;for(let i=0;i<n;i++){const o=i*w+w/2-15;x+=`<rect x="${o}" y="33" width="30" height="34" fill="#8a6a50"/><rect x="${o+3}" y="36" width="24" height="7" fill="#2f2620"/><rect x="${o+5}" y="38" width="20" height="3" fill="#f08a3c"/><rect x="${o+9}" y="48" width="12" height="14" fill="#e9d9c4"/>`}}
+  else{bg='#1d5c96';const n=+k.slice(1),co=n>8?6:n>4?4:n;const ro=n/co;x=`<rect x="22" y="10" width="156" height="80" fill="#2a6ba7" stroke="#fff" stroke-width="2"/><path d="M90 90h20" stroke="#1d5c96" stroke-width="4"/>`;
+    for(let i=0;i<n;i++){const X=22+156/co*(i%co+.5),Y=10+80/ro*(Math.floor(i/co)+.5);x+=`<rect x="${X-6}" y="${Y-6}" width="12" height="12" fill="#fff"/>`;for(const[a,b]of[[0,-10],[0,10],[-10,0],[10,0]])x+=`<circle cx="${X+a}" cy="${Y+b}" r="2.4" fill="#bcd6ee"/>`}}
+  return `<svg class="planta" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${x}</svg>`;
+}
+
+/* ---------- telas ---------- */
+const MENU={assoc:[['reservar','Reservar'],['minhas','Reservas'],['eventos','Eventos'],['extrato','Extrato']],
+ admin:[['mapa','Mapa'],['todas','Reservas'],['portaria','Portaria'],['espacos','Espaços'],['relatorios','Relatórios']]};
+function render(){
+  document.querySelectorAll('.perfil button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V.perfil));
+  $('#nav').innerHTML=MENU[V.perfil].map(([k,n])=>`<button data-a="tela" data-v="${k}" ${V.tela===k?'aria-current="page"':''}>${n}</button>`).join('');
+  const sx=$('.dias')?.scrollLeft,m=$('.mapa'),mx=m&&[m.scrollLeft,m.scrollTop];
+  $('#app').innerHTML=T[V.tela]();
+  if(sx!=null&&$('.dias'))$('.dias').scrollLeft=sx;
+  if(mx&&$('.mapa')){$('.mapa').scrollLeft=mx[0];$('.mapa').scrollTop=mx[1]}
+}
+const cab=(t,p='',x='')=>`<div class="cab"><div><h1>${t}</h1>${p?`<p class="muted">${p}</p>`:''}</div>${x}</div>`;
+const optCat=v=>`<option value="">Todos os espaços</option>`+Object.entries(CAT).map(([k,n])=>`<option value="${k}" ${v===k?'selected':''}>${n}</option>`).join('');
+
+const T={
+reservar(){
+  let dias='';for(let k=0;k<21;k++){const d=mais(HOJE,k),w=dt(d).getDay();dias+=`<button class="dia ${w%6===0?'fds':''}" data-a="dia" data-v="${d}" aria-pressed="${d===V.dia}" aria-label="${longo(d)}"><span>${k?sem(d):'hoje'}</span><b>${dt(d).getDate()}</b><span>${fmt(d,{month:'short'}).replace('.','')}</span></button>`}
+  const lista=S.esp.filter(g=>!V.cat||g.cat===V.cat),cabe=lista.filter(g=>g.cap>=V.n&&!g.fechado);
+  const fora=lista.length-cabe.length;
+  let h=`<section class="abre escuro"><div class="miolo"><h1>O que está livre ${V.dia===HOJE?'hoje':(dt(V.dia).getDay()%6?'na ':'no ')+fmt(V.dia,{weekday:'long',day:'numeric',month:'long'})}</h1>
+  <p>Escolha o dia e quantas pessoas vão. Só aparece o que comporta o seu grupo.</p>
+  <div class="dias" role="group" aria-label="Dia">${dias}</div>
+  <div class="busca"><label>Outra data<input type="date" data-c="dia" value="${V.dia}" min="${HOJE}"></label>
+  <label>Pessoas<input type="number" inputmode="numeric" min="1" max="300" data-c="n" value="${V.n}" style="width:110px"></label>
+  <label>Tipo de espaço<select data-c="cat">${optCat(V.cat)}</select></label></div></div></section><div class="miolo">`;
+  for(const c in CAT){const gs=cabe.filter(g=>g.cat===c);if(!gs.length)continue;
+    h+=`<section class="sec"><h2>${CAT[c]}</h2><div class="grade">${gs.map(cartao).join('')}</div></section>`}
+  if(!cabe.length)h+=`<div class="vazio"><h3>Nenhum espaço comporta ${V.n} pessoas</h3><p>O maior é o Centro de Eventos, para ${E('cen').cap}. Diminua o grupo ou veja todos os tipos de espaço.</p></div>`;
+  else if(fora)h+=`<p class="muted sec">${pl(fora,'espaço não aparece','espaços não aparecem')} porque ${fora===1?'é pequeno para o grupo ou está fechado':'são pequenos para o grupo ou estão fechados'}.</p>`;
+  return h+'</div>';
+},
+minhas(){
+  const m=S.res.filter(o=>o.mat===EU.mat).sort((a,b)=>a.d<b.d?-1:1);
+  const px=m.filter(o=>ativo(o)&&o.d>=HOJE),an=m.filter(o=>!px.includes(o)).reverse();
+  const li=o=>`<div class="item" style="--cor:var(--${E(o.g).cat})"><div class="data"><b>${dt(o.d).getDate()}</b><span>${fmt(o.d,{month:'short'}).replace('.','')}</span></div><div><h3>${esc(nomeU(o))}</h3><p class="muted">${cap(fmt(o.d,{weekday:'long'}))}, ${quando(o)}. ${pl(o.n,'pessoa','pessoas')}${o.val?', '+rs(o.val):''}</p>${o.st==='canc'?'<span class="selo ve">Cancelada</span>':''}</div><button class="bt" data-a="ver" data-v="${o.id}">${ativo(o)&&o.d>=HOJE?'Convidados e detalhes':'Detalhes'}</button></div>`;
+  return `<div class="miolo">${cab('Minhas reservas')}<h2>Próximas</h2>${px.length?`<div class="lista">${px.map(li).join('')}</div>`:`<div class="vazio"><h3>Você não tem reservas marcadas</h3><button class="bt pri" data-a="tela" data-v="reservar">Ver o que está livre</button></div>`}
+  ${an.length?`<h2 class="sec">Anteriores e canceladas</h2><div class="lista">${an.map(li).join('')}</div>`:''}</div>`;
+},
+eventos(){
+  return `<div class="miolo">${cab('Eventos','Inscrições abertas para associados e dependentes.')}<div class="lista">${EVENTOS.map(e=>{const d=mais(S.semente,e.dias),in_=S.ev.includes(e.id);return `<div class="item" style="--cor:var(--bola)"><div class="data"><b>${dt(d).getDate()}</b><span>${fmt(d,{month:'short'}).replace('.','')}</span></div><div><h3>${e.nome}</h3><p class="muted">${e.local}. ${e.val?rs(e.val)+' por pessoa':'Gratuito'}. ${pl(e.vagas-(in_?1:0),'vaga','vagas')}</p>${in_?'<span class="selo">Inscrição feita</span>':''}</div><button class="bt ${in_?'':'pri'}" data-a="evento" data-v="${e.id}">${in_?'Cancelar inscrição':'Inscrever-me'}</button></div>`}).join('')}</div></div>`;
+},
+extrato(){
+  const l=S.res.filter(o=>o.mat===EU.mat&&ativo(o)&&o.val>0).map(o=>({d:o.d,t:nomeU(o),k:'Reservas',v:o.val})).concat(EVENTOS.filter(e=>S.ev.includes(e.id)&&e.val).map(e=>({d:mais(S.semente,e.dias),t:e.nome,k:'Eventos',v:e.val})));
+  const ms=[...new Set([HOJE.slice(0,7),...l.map(x=>x.d.slice(0,7))])].sort();
+  if(!ms.includes(V.mes))V.mes=HOJE.slice(0,7);
+  const f=l.filter(x=>x.d.startsWith(V.mes)&&(!V.tipo||x.k===V.tipo)).sort((a,b)=>a.d<b.d?-1:1);
+  return `<div class="miolo">${cab('Extrato','Lançamentos do mês, inclusive os futuros.')}<div class="filtros"><label>Mês<select data-c="mes">${ms.map(m=>`<option value="${m}" ${m===V.mes?'selected':''}>${cap(fmt(m+'-01',{month:'long',year:'numeric'}))}</option>`).join('')}</select></label><label>Tipo<select data-c="tipo">${['','Reservas','Eventos'].map(t=>`<option value="${t}" ${t===V.tipo?'selected':''}>${t||'Todos'}</option>`).join('')}</select></label></div>
+  ${f.length?`<div class="tab"><table><thead><tr><th>Data</th><th>Lançamento</th><th class="r">Valor</th></tr></thead><tbody class="num">${f.map(x=>`<tr><td>${fmt(x.d,{day:'2-digit',month:'2-digit'})}</td><td>${esc(x.t)}</td><td class="r">${rs(x.v)}</td></tr>`).join('')}<tr><td></td><th>Total</th><th class="r">${rs(f.reduce((a,x)=>a+x.v,0))}</th></tr></tbody></table></div>`:`<div class="vazio"><h3>Nada lançado neste mês</h3><p>Reservas gratuitas não aparecem no extrato.</p></div>`}</div>`;
+},
+mapa(){
+  const d=V.mdia,hj=S.res.filter(o=>o.d===d&&ativo(o)),r=hj.filter(o=>o.st==='ok');
+  const ag=new Date(),pos=(ag.getHours()+ag.getMinutes()/60-ABRE)/14*100;
+  let ls='';for(const g of S.esp.filter(g=>!V.mcat||g.cat===V.mcat))g.un.forEach((u,i)=>{
+    ls+=`<div class="ml" style="--cor:var(--${g.cat})"><div class="nome">${esc(u)}</div><div class="trilho" data-a="trilho" data-g="${g.id}" data-i="${i}">${doDia(g.id,i,d).map(o=>`<button class="blc ${o.st==='bloq'?'bloq':''}" data-a="ver" data-v="${o.id}" style="left:${(o.s-ABRE)/14*100}%;width:calc(${(o.e-o.s)/14*100}% - 2px)" title="${esc(o.who)}, ${hh(o.s)} às ${hh(o.e)}">${esc(o.who)}</button>`).join('')}${d===HOJE&&pos>0&&pos<100?`<div class="agora" style="left:${pos}%"></div>`:''}</div></div>`});
+  return `<div class="miolo">${cab(longo(d),`${pl(r.length,'reserva','reservas')}, ${pl(r.reduce((a,o)=>a+o.n,0),'pessoa esperada','pessoas esperadas')}, ${pl(hj.length-r.length,'bloqueio','bloqueios')}`,`<button class="bt pri" data-a="nova">Nova reserva ou bloqueio</button>`)}
+  <div class="filtros"><button class="bt" data-a="mdia" data-v="-1" aria-label="Dia anterior">‹</button><button class="bt" data-a="mdia" data-v="0">Hoje</button><button class="bt" data-a="mdia" data-v="1" aria-label="Próximo dia">›</button><label>Data<input type="date" data-c="mdia" value="${d}"></label><label>Mostrar<select data-c="mcat">${optCat(V.mcat)}</select></label></div>
+  <div class="leg">${Object.entries(CAT).map(([k,n])=>`<span style="--cor:var(--${k})"><i></i>${n}</span>`).join('')}<span><i style="background:repeating-linear-gradient(135deg,#a9bab7 0 3px,#eaf0ee 3px 6px)"></i>Bloqueio</span><span class="muted">Clique em um horário vazio para reservar</span></div>
+  <div class="mapa" tabindex="0" aria-label="Ocupação do dia por espaço"><div class="in"><div class="ml hd"><div class="nome">Espaço</div><div class="trilho num">${Array.from({length:14},(_,k)=>`<span>${hh(ABRE+k)}</span>`).join('')}</div></div>${ls}</div></div></div>`;
+},
+todas(){
+  return `<div class="miolo">${cab('Reservas','',`<button class="bt" data-a="csv">Baixar planilha (CSV)</button>`)}<div class="filtros"><label class="g">Buscar por nome, matrícula ou espaço<input type="search" data-i="q" value="${esc(V.q)}"></label><label>Período<select data-c="fst">${[['prox','Próximas'],['hoje','Hoje'],['pass','Passadas'],['canc','Canceladas']].map(([k,n])=>`<option value="${k}" ${V.fst===k?'selected':''}>${n}</option>`).join('')}</select></label><label>Espaço<select data-c="fcat">${optCat(V.fcat)}</select></label></div><div id="res">${tabela()}</div></div>`;
+},
+portaria(){
+  return `<div class="miolo">${cab('Portaria','Convidados confirmados para hoje. Menores de 12 anos entram com um adulto, sem QR Code.')}<div class="filtros"><label class="g">Código do QR ou nome<input type="search" data-i="pq" value="${esc(V.pq)}" placeholder="Ex.: AV123456"></label></div><div id="res">${gate()}</div></div>`;
+},
+espacos(){
+  return `<div class="miolo">${cab('Espaços','Valores e regras que o associado vê ao reservar.')}<div class="tab"><table class="cartoes"><thead><tr><th>Espaço</th><th class="r">Capacidade</th><th>Valor</th><th>Cancelar até</th><th>Situação</th><th></th></tr></thead><tbody>${S.esp.map(g=>`<tr><td><b>${esc(g.nome)}</b>${g.un.length>1?` <span class="muted">(${g.un.length})</span>`:''}</td><td class="r num">${g.cap} pessoas</td><td>${preco(g)}</td><td>${prazo(g)}</td><td><span class="selo ${g.fechado?'ve':''}">${g.fechado?'Fechado':'Aberto'}</span></td><td><button class="bt" data-a="editar" data-v="${g.id}" aria-label="Editar ${esc(g.nome)}">Editar</button></td></tr>`).join('')}</tbody></table></div></div>`;
+},
+relatorios(){
+  const de=mais(HOJE,-30),r=S.res.filter(o=>o.st==='ok'&&o.d>=de&&o.d<HOJE);
+  const l=S.esp.map(g=>{let tot=0;for(let k=1;k<=30;k++){const[a,f]=horas(g,mais(HOJE,-k));tot+=g.un.length*(g.modo==='dia'?1:f-a)}
+    const x=r.filter(o=>o.g===g.id),us=x.reduce((a,o)=>a+(g.modo==='dia'?1:o.e-o.s),0);return{g,q:x.length,p:Math.round(us/tot*100),v:x.reduce((a,o)=>a+o.val,0)}}).sort((a,b)=>b.p-a.p);
+  return `<div class="miolo">${cab('Relatórios',`Últimos 30 dias, de ${curto(de)} a ${curto(mais(HOJE,-1))}.`)}<p class="resumo num"><span><b>${r.length}</b> reservas</span><span><b>${rs(r.reduce((a,o)=>a+o.val,0))}</b> em taxas</span><span><b>${r.reduce((a,o)=>a+o.n,0).toLocaleString('pt-BR')}</b> pessoas</span></p>
+  <h2 class="sec">Ocupação por espaço</h2><p class="muted">Parte dos horários (ou dias) disponíveis que foi reservada.</p><div class="tab"><table><thead><tr><th>Espaço</th><th class="r">Ocupação</th><th class="cb"></th><th class="r">Reservas</th><th class="r">Taxas</th></tr></thead><tbody class="num">${l.map(x=>`<tr><td>${esc(x.g.nome)}</td><td class="r"><b>${x.p}%</b></td><td class="cb" style="width:32%"><div class="barra"><i style="width:${x.p}%"></i></div></td><td class="r">${x.q}</td><td class="r">${rs(x.v)}</td></tr>`).join('')}</tbody></table></div>
+  <h2 class="sec">Registro de ações</h2><p class="muted">Quem fez o quê, e quando.</p>${S.log.length?`<div class="tab"><table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th></tr></thead><tbody>${S.log.map(x=>`<tr><td class="num">${x.q}</td><td>${esc(x.p)}</td><td>${esc(x.t)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="vazio">Nenhuma ação ainda. Faça uma reserva ou um cancelamento e ele aparece aqui.</div>'}</div>`;
+}};
+
+const preco=g=>g.taxa?rs(g.taxa)+(g.meia?` (metade: ${rs(g.meia)})`:''):g.conv?rs(g.conv)+' por convidado/hora':'Gratuito';
+const prazo=g=>g.prazo?pl(g.prazo,'dia antes','dias antes'):'Sem prazo';
+function cartao(g){
+  const d=V.dia;let seg='',liv,txt,cheio;
+  if(g.modo==='dia'){const f=g.un.map((_,i)=>livreD(g,i,d));liv=f.filter(Boolean).length;cheio=!liv;
+    txt=g.un.length>1?(liv?`${liv} de ${g.un.length} livres`:'Tudo reservado'):(liv?'Livre':'Reservado');seg=f.map(x=>`<i class="${x?'':'oc'}"></i>`).join('')}
+  else{const[a,b]=horas(g,d);liv=0;for(let h=a;h<b;h++){const x=g.un.some((_,i)=>livreH(g,i,d,h));if(x)liv++;seg+=`<i class="${x?'':'oc'}"></i>`}cheio=!liv;txt=liv?pl(liv,'horário livre','horários livres'):'Sem horário livre';
+    seg+='';var pe=`<div class="reguatxt num"><span>${hh(a)}</span><span>${hh(b)}</span></div>`}
+  return `<button class="esp ${g.largo?'largo':''} ${cheio?'cheio':''}" data-a="abrir" data-v="${g.id}" style="--cor:var(--${g.cat})">${planta(g.pl)}<span class="txt"><span class="linha"><h3>${esc(g.nome)}</h3><b>${txt}</b></span><span class="muted">Até ${g.cap} pessoas${g.un.length>1&&g.modo==='hora'?' por quadra':''}. ${preco(g)}</span><span class="regua">${seg}</span>${pe||''}</span></button>`;
+}
+function filtradas(){
+  const q=V.q.trim().toLowerCase();
+  return S.res.filter(o=>o.st!=='bloq'&&(V.fst==='canc'?o.st==='canc':o.st==='ok'&&(V.fst==='hoje'?o.d===HOJE:V.fst==='prox'?o.d>=HOJE:o.d<HOJE))&&(!V.fcat||E(o.g).cat===V.fcat)&&(!q||(o.who+' '+o.mat+' '+nomeU(o)).toLowerCase().includes(q))).sort((a,b)=>(a.d+String(a.s).padStart(2,0)<b.d+String(b.s).padStart(2,0)?-1:1)*(V.fst==='pass'?-1:1));
+}
+function tabela(){
+  const l=filtradas();if(!l.length)return '<div class="vazio"><h3>Nenhuma reserva encontrada</h3><p>Mude o período ou apague parte da busca.</p></div>';
+  return `<p class="muted" style="margin-top:14px">${pl(l.length,'reserva','reservas')}${l.length>50?', mostrando as 50 primeiras':''}</p><div class="tab"><table class="cartoes"><thead><tr><th>Data</th><th>Espaço</th><th>Horário</th><th>Associado</th><th class="r">Pessoas</th><th class="r">Taxa</th><th></th></tr></thead><tbody class="num">${l.slice(0,50).map(o=>`<tr><td>${sem(o.d)}, ${fmt(o.d,{day:'2-digit',month:'2-digit'})}</td><td><b>${esc(nomeU(o))}</b></td><td>${quando(o)}</td><td>${esc(o.who)} <span class="muted">${esc(o.mat)}</span></td><td class="r">${o.n}<span class="so"> pessoas</span></td><td class="r">${rs(o.val)}</td><td><button class="bt" data-a="ver" data-v="${o.id}">Abrir</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function gate(){
+  const q=V.pq.trim().toLowerCase(),l=[];
+  S.res.filter(o=>o.d===HOJE&&o.st==='ok').forEach(o=>o.conv.forEach((c,k)=>{if(c.st==='Confirmado'&&(!q||(c.nome+' '+c.cod+' '+o.who).toLowerCase().includes(q)))l.push({o,c,k})}));
+  if(!l.length)return `<div class="vazio"><h3>${q?'Nenhum convidado com esse nome ou código':'Nenhum convidado esperado hoje'}</h3><p>${q?'Confira se a reserva é de hoje e se o associado confirmou a presença.':''}</p></div>`;
+  return `<p class="muted" style="margin-top:14px">${l.filter(x=>x.c.ent).length} de ${l.length} já entraram</p><div class="tab"><table class="cartoes"><thead><tr><th>Convidado</th><th>Código</th><th>Vai para</th><th>Associado</th><th></th></tr></thead><tbody>${l.map(({o,c,k})=>`<tr><td><b>${esc(c.nome)}</b></td><td class="num">${c.cod}</td><td>${esc(nomeU(o))}, ${quando(o)}</td><td>${esc(o.who)}</td><td>${c.ent?`<span class="selo">Entrou às ${c.ent}</span>`:`<button class="bt pri" data-a="entrada" data-v="${o.id}" data-k="${k}">Registrar entrada</button>`}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ---------- janelas ---------- */
+const D=$('#dlg');let F=null;
+const mostra=(t,sub,c)=>{D.innerHTML=`<div class="dlg"><div class="dlgt"><div><h2 id="dt">${t}</h2>${sub?`<p class="muted">${sub}</p>`:''}</div><button class="fecha" data-a="fechar" aria-label="Fechar">×</button></div>${c}</div>`;if(!D.open)D.showModal()};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3500)};
+
+function abrir(id){const g=E(id);F={g:id,i:g.un.findIndex((_,i)=>g.modo==='dia'?livreD(g,i,V.dia):temH(g,i,V.dia)),h:null,dur:1,n:V.n,c:0,meia:false,ok:false};if(F.i<0)F.i=0;formR()}
+const temH=(g,i,d)=>{for(let h=ABRE;h<FECHA;h++)if(livreH(g,i,d,h))return true;return false};
+const valor=()=>{const g=E(F.g);return g.modo==='dia'?(F.meia?g.meia:g.taxa):F.c*g.conv*F.dur};
+function formR(err){
+  const g=E(F.g),d=V.dia;let c='';
+  if(g.un.length>1)c+=`<fieldset><legend>Qual?</legend><div class="ops" style="grid-template-columns:repeat(auto-fill,minmax(${g.un.length>4?60:150}px,1fr))">${g.un.map((u,i)=>`<button class="op" data-a="fu" data-v="${i}" aria-label="${esc(u)}" aria-pressed="${i===F.i}" ${(g.modo==='dia'?livreD(g,i,d):temH(g,i,d))?'':'disabled'}>${g.un.length>4?i+1:esc(u)}</button>`).join('')}</div></fieldset>`;
+  let pode=true;
+  if(g.modo==='hora'){const[a,b]=horas(g,d);let o='';for(let h=a;h<b;h++)o+=`<button class="op num" data-a="fh" data-v="${h}" aria-pressed="${h===F.h}" ${livreH(g,F.i,d,h)?'':'disabled'}>${hh(h)}</button>`;
+    c+=`<fieldset><legend>Horário de início</legend><div class="ops">${o}</div></fieldset>`;
+    if(F.h!=null){const d2=livreH(g,F.i,d,F.h+1);if(!d2)F.dur=1;c+=`<fieldset><legend>Duração</legend><div class="ops"><button class="op" data-a="fd" data-v="1" aria-pressed="${F.dur===1}">1 hora</button><button class="op" data-a="fd" data-v="2" aria-pressed="${F.dur===2}" ${d2?'':'disabled'}>2 horas</button></div></fieldset>`}
+    pode=F.h!=null;
+  }else{pode=livreD(g,F.i,d);if(g.meia)c+=`<fieldset><legend>Quanto do espaço?</legend><div class="ops" style="grid-template-columns:1fr 1fr"><button class="op" data-a="fm" data-v="" aria-pressed="${!F.meia}">Inteiro, ${rs(g.taxa)}</button><button class="op" data-a="fm" data-v="1" aria-pressed="${F.meia}">Metade, ${rs(g.meia)}</button></div></fieldset>`}
+  c+=`<div class="dois"><label class="campo">Total de pessoas<input type="number" inputmode="numeric" id="fn" min="1" max="${g.cap}" value="${F.n}"></label><label class="campo">Não associados<input type="number" inputmode="numeric" id="fc" min="0" value="${F.c}"></label></div>`;
+  const fora=g.prazo&&dif(d,HOJE)<g.prazo;
+  c+=`<div class="conta num"><div><span>${g.modo==='dia'?'Taxa de uso':g.conv?`Convidados: ${rs(g.conv)} por hora`:'Uso do espaço'}</span></div><div class="tot"><span>Total</span><span id="tot">${valor()?rs(valor()):'Gratuito'}</span></div></div>
+  <p style="margin-top:12px">${g.prazo?(fora?`<b>Atenção:</b> esta data já está dentro do prazo mínimo de ${pl(g.prazo,'dia','dias')} para cancelar. Se desistir, pode haver multa.`:`Cancelamento sem multa até ${longo(mais(d,-g.prazo)).toLowerCase()}.`):'Pode cancelar a qualquer momento.'}</p>
+  ${err?`<p class="err" role="alert">${err}</p>`:''}<div class="acoes"><button class="bt pri" data-a="reservar" ${pode?'':'disabled'}>${g.modo==='hora'&&F.h==null?'Escolha um horário':pode?'Reservar':'Indisponível neste dia'}</button></div>`;
+  mostra(esc(g.nome),longo(d)+(g.obs?'. '+esc(g.obs):''),c);
+}
+function lerF(){F.n=Math.floor(+$('#fn').value)||0;F.c=Math.max(0,Math.floor(+$('#fc').value)||0)}
+function ver(id,extra=''){
+  const o=S.res.find(x=>x.id==id);if(!o)return;const g=E(o.g),fut=o.d>=HOJE&&ativo(o),adm=V.perfil==='admin';let c='';
+  if(o.st==='bloq')return mostra('Bloqueio: '+esc(o.who),`${esc(nomeU(o))}, ${longo(o.d).toLowerCase()}, ${quando(o)}`,adm&&fut?`<div class="acoes"><button class="bt per" data-a="desbloq" data-v="${o.id}">Remover bloqueio</button></div>`:'');
+  c+=`<div class="conta num"><div><span>${adm?esc(o.who)+', matrícula '+esc(o.mat):pl(o.n,'pessoa','pessoas')}</span><b>${o.val?rs(o.val):'Gratuito'}</b></div>${adm?`<div><span>${pl(o.n,'pessoa','pessoas')}, ${o.c} não associados</span></div>`:''}</div>`;
+  if(o.st==='canc')c+='<p style="margin-top:14px"><span class="selo ve">Cancelada</span></p>';
+  c+=`<h3 style="margin:20px 0 8px">Convidados com nome na portaria</h3>`;
+  c+=o.conv.length?o.conv.map((x,k)=>`<div class="conv"><div><b>${esc(x.nome)}</b><br><span class="selo ${x.st==='Aguardando'?'am':''}">${x.ent?'Entrou às '+x.ent:x.st}</span></div>${fut?(x.st==='Aguardando'?`<button class="bt" data-a="confirma" data-v="${o.id}" data-k="${k}">Confirmar presença</button>`:`<button class="bt" data-a="qr" data-v="${o.id}" data-k="${k}">Ver QR Code</button>`):''}</div>`).join(''):`<p class="muted">Ninguém ainda.${fut?' Adicione os convidados para agilizar a entrada.':''}</p>`;
+  if(fut)c+=`<div class="dois"><label class="campo">Nome do convidado<input id="gn" autocomplete="off" maxlength="60"></label><label class="campo">Telefone ou e-mail<input id="gt" autocomplete="off" maxlength="60"></label></div>${extra}<div class="acoes"><button class="bt pri" data-a="addconv" data-v="${o.id}">Adicionar convidado</button><button class="bt per" data-a="cancelar" data-v="${o.id}">Cancelar reserva</button></div>`;
+  mostra(esc(nomeU(o)),`${longo(o.d)}, ${quando(o)}`,c);
+}
+function qr(o,k){ // desenho ilustrativo, não é um QR válido
+  const c=o.conv[k];let s=[...c.cod].reduce((a,x)=>(a*31+x.charCodeAt(0))%2147483647,7),x='';const N=21,fin=(a,b)=>(a<8&&b<8)||(a>12&&b<8)||(a<8&&b>12);
+  for(let a=0;a<N;a++)for(let b=0;b<N;b++){s=(s*16807)%2147483647;if(!fin(a,b)&&s%2)x+=`<rect x="${a}" y="${b}" width="1.02" height="1.02"/>`}
+  for(const[a,b]of[[0,0],[14,0],[0,14]])x+=`<path fill-rule="evenodd" d="M${a} ${b}h7v7h-7zM${a+1} ${b+1}v5h5v-5z"/><rect x="${a+2}" y="${b+2}" width="3" height="3"/>`;
+  mostra(esc(c.nome),`${esc(nomeU(o))}, ${longo(o.d).toLowerCase()}`,`<svg class="qr" viewBox="0 0 21 21" role="img" aria-label="QR Code ilustrativo">${x}</svg><p class="cod num">${c.cod}</p><p class="muted" style="text-align:center">Desenho ilustrativo. Na tela Portaria do administrador, busque por este código.</p><div class="acoes"><button class="bt" data-a="ver" data-v="${o.id}">Voltar à reserva</button></div>`);
+}
+function nova(g='campo',i=0,h=9,tipo='ok',err,v={}){
+  const G=E(g);const op=S.esp.map(x=>x.un.length>1?`<optgroup label="${esc(x.nome)}">${x.un.map((u,k)=>`<option value="${x.id}:${k}" ${x.id===g&&k==i?'selected':''}>${esc(u)}</option>`).join('')}</optgroup>`:`<option value="${x.id}:0" ${x.id===g?'selected':''}>${esc(x.nome)}</option>`).join('');
+  const H=(id,a,b,s)=>`<select id="${id}">${Array.from({length:b-a+1},(_,k)=>`<option value="${a+k}" ${a+k===s?'selected':''}>${hh(a+k)}</option>`).join('')}</select>`;
+  F={tipo};
+  mostra(tipo==='ok'?'Nova reserva':'Novo bloqueio',longo(V.mdia),`<fieldset><legend>O que registrar?</legend><div class="ops" style="grid-template-columns:1fr 1fr"><button class="op" data-a="ntipo" data-v="ok" aria-pressed="${tipo==='ok'}">Reserva</button><button class="op" data-a="ntipo" data-v="bloq" aria-pressed="${tipo!=='ok'}">Bloqueio</button></div></fieldset>
+  <label class="campo">Espaço<select id="nu">${op}</select></label>
+  <div class="dois"><label class="campo">Início${H('ns',ABRE,FECHA-1,h)}</label><label class="campo">Fim${H('ne',ABRE+1,FECHA,v.e||(G.modo==='dia'?FECHA:h+1))}</label></div>
+  <label class="campo">${tipo==='ok'?'Associado':'Motivo'}<input id="nw" maxlength="60" value="${esc(v.w||'')}" ${tipo==='ok'?'list="pes"':'placeholder="Ex.: manutenção"'}></label><datalist id="pes">${PESSOAS.map(p=>`<option>${p}</option>`).join('')}</datalist>
+  ${tipo==='ok'?`<div class="dois"><label class="campo">Total de pessoas<input id="nn" type="number" min="1" value="${v.n||4}"></label><label class="campo">Não associados<input id="nc" type="number" min="0" value="${v.c||0}"></label></div><p class="muted" style="margin-top:12px">Churrasqueiras e salões são reservados pelo dia inteiro.</p>`:''}
+  ${err?`<p class="err" role="alert">${err}</p>`:''}<div class="acoes"><button class="bt pri" data-a="nsalvar">${tipo==='ok'?'Reservar':'Bloquear'}</button></div>`);
+}
+function editar(id,err){const g=E(id);
+  mostra(esc(g.nome),'',`<div class="dois"><label class="campo">Capacidade<input id="ec" type="number" min="1" value="${g.cap}"></label><label class="campo">${g.modo==='dia'?'Taxa (R$)':'Por convidado/hora (R$)'}<input id="ev" type="number" min="0" step="0.01" value="${g.modo==='dia'?g.taxa:g.conv}"></label></div><label class="campo">Prazo para cancelar, em dias<input id="ep" type="number" min="0" value="${g.prazo}"></label><label class="campo" style="grid-template-columns:auto 1fr;align-items:center;gap:10px"><input id="ef" type="checkbox" ${g.fechado?'checked':''}>Fechar para novas reservas de associados</label>${err?`<p class="err" role="alert">${err}</p>`:''}<div class="acoes"><button class="bt pri" data-a="esalvar" data-v="${id}">Salvar alterações</button></div>`)}
+
+/* ---------- ações ---------- */
+const fim=(t,l)=>{if(l)reg(l);salvar();render();if(t)toast(t)};
+const A={
+ perfil(v){V.perfil=v;V.tela=MENU[v][0][0];render();scrollTo(0,0)},
+ tela(v){V.tela=v;render();scrollTo(0,0)},
+ zerar(){mostra('Recomeçar o protótipo?','As mudanças que você fez aqui serão apagadas e os dados fictícios voltam ao início.','<div class="acoes"><button class="bt pri" data-a="zerar2">Recomeçar</button><button class="bt" data-a="fechar">Manter como está</button></div>')},
+ zerar2(){S=semear();D.close();fim('Dados fictícios restaurados')},
+ dia(v){V.dia=v;render();$('.dia[aria-pressed=true]')?.focus({preventScroll:true})},
+ mdia(v){V.mdia=+v?mais(V.mdia,+v):HOJE;render()},
+ abrir, fechar(){D.close()}, ver(v){ver(v)}, editar(v){editar(v)},
+ fu(v){lerF();F.i=+v;F.h=null;F.dur=1;formR()}, fh(v){lerF();F.h=+v;formR()}, fd(v){lerF();F.dur=+v;formR()}, fm(v){lerF();F.meia=!!v;formR()},
+ reservar(){lerF();const g=E(F.g),s=g.modo==='dia'?9:F.h,e=g.modo==='dia'?FECHA:F.h+F.dur,lim=F.meia?g.cap/2:g.cap;
+  if(F.n<1)return formR('Informe quantas pessoas vão.');
+  if(F.n>lim)return formR(`${F.meia?'Metade do espaço':'Este espaço'} comporta até ${lim} pessoas.`);
+  if(F.c>=F.n)return formR('Os não associados precisam ser menos que o total, porque você também conta.');
+  if(choca(g.id,F.i,V.dia,g.modo==='dia'?ABRE:s,e))return formR('Alguém acabou de reservar este horário. Escolha outro.');
+  const o={id:S.seq++,g:g.id,i:F.i,d:V.dia,s,e,who:EU.nome,mat:EU.mat,n:F.n,c:F.c,val:valor(),st:'ok',conv:[]};S.res.push(o);V.tela='minhas';
+  fim('Reservado',`Reservou ${nomeU(o)} para ${curto(o.d)}, ${quando(o)}`);if(o.c)ver(o.id);else D.close();scrollTo(0,0)},
+ addconv(v){const n=$('#gn').value.trim(),t=$('#gt').value.trim(),o=S.res.find(x=>x.id==v);
+  if(!n||!t){ver(v,'<p class="err" role="alert">Preencha o nome e um telefone ou e-mail.</p>');$('#gn').value=n;$('#gt').value=t;return}
+  o.conv.push({nome:n,tel:t,st:'Aguardando',cod:cod(o.id,o.conv.length),ent:false});fim('Convidado adicionado',`Adicionou um convidado em ${nomeU(o)}, ${curto(o.d)}`);ver(v)},
+ confirma(v,b){const o=S.res.find(x=>x.id==v);o.conv[b.dataset.k].st='Confirmado';fim('Presença confirmada');ver(v)},
+ qr(v,b){qr(S.res.find(x=>x.id==v),+b.dataset.k)},
+ cancelar(v){const o=S.res.find(x=>x.id==v),g=E(o.g),fora=dif(o.d,HOJE)<g.prazo;
+  mostra('Cancelar esta reserva?',`${esc(nomeU(o))}, ${longo(o.d).toLowerCase()}`,`<p style="margin-top:14px">${fora?`O prazo era de ${pl(g.prazo,'dia','dias')} de antecedência e já passou. Pode haver multa, conforme a tabela do clube.`:'Você está dentro do prazo, então não há multa.'}</p><div class="acoes"><button class="bt per" data-a="cancelar2" data-v="${v}">Cancelar reserva</button><button class="bt" data-a="ver" data-v="${v}">Manter reserva</button></div>`)},
+ cancelar2(v){const o=S.res.find(x=>x.id==v);o.st='canc';D.close();fim('Reserva cancelada',`Cancelou ${nomeU(o)} de ${curto(o.d)} (${o.who})`)},
+ desbloq(v){const o=S.res.find(x=>x.id==v);S.res=S.res.filter(x=>x!==o);D.close();fim('Bloqueio removido',`Removeu o bloqueio de ${nomeU(o)} em ${curto(o.d)}`)},
+ evento(v){const e=EVENTOS.find(x=>x.id===v),t=S.ev.includes(v);S.ev=t?S.ev.filter(x=>x!==v):[...S.ev,v];fim(t?'Inscrição cancelada':'Inscrição feita',(t?'Cancelou inscrição em ':'Inscreveu-se em ')+e.nome)},
+ nova(){nova()},
+ trilho(_,b,ev){if(V.mdia<HOJE)return toast('Este dia já passou. Escolha uma data a partir de hoje.');const r=b.getBoundingClientRect(),h=Math.min(FECHA-1,Math.max(ABRE,ABRE+Math.floor((ev.clientX-r.left)/r.width*14)));const g=E(b.dataset.g);nova(g.id,+b.dataset.i,g.modo==='dia'?9:h)},
+ ntipo(v){const[g,i]=$('#nu').value.split(':');nova(g,+i,+$('#ns').value,v,'',{e:+$('#ne').value})},
+ nsalvar(){const[g,i]=$('#nu').value.split(':'),G=E(g),t=F.tipo,w=$('#nw').value.trim();let s=+$('#ns').value,e=+$('#ne').value;const n=t==='ok'?+$('#nn').value:0,c=t==='ok'?Math.max(0,+$('#nc').value||0):0;
+  const er=m=>nova(g,+i,s,t,m,{w,n,c,e});
+  if(V.mdia<HOJE)return er('Este dia já passou. Escolha outra data no mapa.');
+  if(t==='ok'&&G.modo==='dia'){s=9;e=FECHA}
+  if(e<=s)return er('O fim precisa ser depois do início.');
+  if(!w)return er(t==='ok'?'Informe o associado.':'Informe o motivo do bloqueio.');
+  if(t==='ok'&&(n<1||n>G.cap))return er(`Este espaço comporta de 1 a ${G.cap} pessoas.`);
+  if(c>=n&&t==='ok')return er('Os não associados precisam ser menos que o total.');
+  if(choca(g,+i,V.mdia,s,e))return er('Já existe reserva ou bloqueio neste horário.');
+  const p=PESSOAS.indexOf(w),o={id:S.seq++,g,i:+i,d:V.mdia,s,e,who:w,mat:t==='ok'?(p>=0?'9001'+(p+10):'sem cadastro'):'',n,c,val:t==='ok'?(G.modo==='dia'?G.taxa:c*G.conv*(e-s)):0,st:t,conv:[]};S.res.push(o);D.close();
+  fim(t==='ok'?'Reservado':'Bloqueado',`${t==='ok'?'Reservou':'Bloqueou'} ${nomeU(o)} em ${curto(o.d)} (${w})`)},
+ esalvar(v){const g=E(v),c=+$('#ec').value,x=+$('#ev').value,p=+$('#ep').value;if(!(c>=1)||!(x>=0)||!(p>=0)||$('#ev').value===''||$('#ep').value==='')return editar(v,'Preencha capacidade, valor e prazo com números válidos.');
+  g.cap=Math.floor(c);if(g.modo==='dia')g.taxa=x;else g.conv=x;g.prazo=Math.floor(p);g.fechado=$('#ef').checked;D.close();fim('Alterações salvas','Alterou as regras de '+g.nome)},
+ entrada(v,b){const o=S.res.find(x=>x.id==v);o.conv[b.dataset.k].ent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});fim('Entrada registrada','Registrou entrada de convidado em '+nomeU(o))},
+ csv(){const c=x=>{x=String(x);if(/^[=+\-@]/.test(x))x="'"+x;return '"'+x.replace(/"/g,'""')+'"'};const t='\ufeff'+[['Data','Espaço','Horário','Associado','Matrícula','Pessoas','Taxa'],...filtradas().map(o=>[curto(o.d),nomeU(o),quando(o),o.who,o.mat,o.n,o.val.toFixed(2).replace('.',',')])].map(l=>l.map(c).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='reservas-ficticias.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);reg('Baixou a planilha de reservas');salvar()}
+};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v,b,ev);else if(ev.target===D){const r=D.getBoundingClientRect();if(ev.clientY<r.top||ev.clientX<r.left||ev.clientX>r.right||ev.clientY>r.bottom)D.close()}});
+document.addEventListener('change',ev=>{const k=ev.target.dataset.c;if(!k)return;let v=ev.target.value;
+  if(k==='n')v=Math.min(300,Math.max(1,Math.floor(+v)||1));
+  if((k==='dia'||k==='mdia')&&!v)v=HOJE;if(k==='dia'&&v<HOJE)v=HOJE;
+  V[k]=v;render();$(`[data-c="${k}"]`)?.focus({preventScroll:true})});
+document.addEventListener('input',ev=>{const k=ev.target.dataset.i;if(k&&k in V){V[k]=ev.target.value;$('#res').innerHTML=k==='q'?tabela():gate()}
+  if(ev.target.id==='fc'||ev.target.id==='fn'){lerF();$('#tot').textContent=valor()?rs(valor()):'Gratuito'}});
+render();
+</script>
+</body>
+</html>
