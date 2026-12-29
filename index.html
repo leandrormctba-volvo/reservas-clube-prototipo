@@ -143,6 +143,12 @@ legend{font-weight:500;padding:0;margin-bottom:6px}
 .conta{background:var(--fundo);border-radius:6px;padding:12px 14px;margin-top:18px}
 .conta div{display:flex;justify-content:space-between;gap:12px}
 .conta .tot{font-size:1.25rem;font-weight:700}
+.err:empty{display:none}
+.abas{display:flex;flex-wrap:wrap;gap:6px}
+.abas button{border:1px solid var(--pinho);background:#fff;color:var(--pinho);border-radius:8px;padding:9px 16px;min-height:44px;font-weight:600}
+.abas button[aria-pressed=true]{background:var(--pinho);color:#fff}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.sem label{display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:.95rem}
 .err{color:var(--erro);font-weight:500;margin-top:12px}
 .conv{border-top:1px solid var(--linha);padding:10px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .qr{width:200px;height:200px;margin:18px auto 10px;display:block}
@@ -161,7 +167,7 @@ legend{font-weight:500;padding:0;margin-bottom:6px}
   .grade{gap:12px}
   .esp,.esp.largo{flex:1 1 100%}
   .cb{display:none}
-  .nav button:nth-child(5){padding-right:6px}
+  .nav:has(button:nth-child(6)) button{flex:1 1 auto;font-size:.82rem;padding-inline:0}
   .esp .planta{height:104px}
   .item{grid-template-columns:56px 1fr;gap:12px}
   .item>.bt{grid-column:2;justify-self:start}
@@ -242,11 +248,11 @@ const EU={nome:'Marina Exemplo',mat:'900001'};
 const ABRE=8,FECHA=22;
 
 /* ---------- estado ---------- */
-const CH='reservas-prototipo-1';
+const CH='reservas-prototipo-2';
 let S;
 function semear(){
   let r=20261;const rnd=()=>(r=(r*16807)%2147483647)/2147483647;
-  const st={semente:HOJE,esp:JSON.parse(JSON.stringify(BASE)),res:[],ev:[],log:[],seq:1};
+  const st={semente:HOJE,esp:JSON.parse(JSON.stringify(BASE)),res:[],ev:[],log:[],restr:[],recs:[],susp:[],seq:1};
   const eu=new Set();
   const add=(g,i,d,s,e,p,mat,n,c)=>{
     const val=g.modo==='dia'?g.taxa:c*g.conv*(e-s);
@@ -282,9 +288,22 @@ function semear(){
   }
   const livre=st.esp.find(x=>x.id==='gin');
   st.res=st.res.filter(o=>!(o.g==='gin'&&o.d===HOJE&&o.s<14&&o.e>10));
+  // regras de exemplo
+  const tira=(x,d)=>{st.res=st.res.filter(o=>o.mat===EU.mat||o.st==='bloq'||!(o.g===x.g&&(x.i<0||o.i===x.i)&&o.d===d&&o.s<x.e&&o.e>x.s))};
+  let sb=mais(HOJE,8);while(dt(sb).getDay()!==6)sb=mais(sb,1);
+  st.restr.push({id:st.seq++,g:'sint',i:0,de:mais(HOJE,-30),ate:mais(HOJE,75),dias:[2,4],s:16,e:18,tipo:'Escolinha',obs:'Turma infantil'},{id:st.seq++,g:'ten',i:-1,de:sb,ate:sb,dias:[6],s:8,e:13,tipo:'Torneio',obs:'Torneio interno de tênis'});
+  for(const x of st.restr)for(let d=x.de;d<=x.ate;d=mais(d,1))if(vale(x,d))tira(x,d);
+  const rc={id:st.seq++,g:'gin',i:0,dia:3,cada:1,s:20,e:22,de:mais(HOJE,-28),ate:mais(HOJE,56),who:'Hugo Exemplo',mat:matDe('Hugo Exemplo')};
+  st.recs.push(rc);
+  for(let d=rc.de;d<=rc.ate;d=mais(d,1))if(dt(d).getDay()===rc.dia){tira(rc,d);st.res.push({id:st.seq++,rec:rc.id,g:'gin',i:0,d,s:20,e:22,who:rc.who,mat:rc.mat,n:12,c:3,val:66,st:'ok',conv:[]})}
+  st.susp.push({id:st.seq++,who:'Jonas Modelo',mat:matDe('Jonas Modelo'),motivo:'Não compareceu a duas reservas',de:mais(HOJE,-5),ate:mais(HOJE,25)},{id:st.seq++,who:'Carla Fictícia',mat:matDe('Carla Fictícia'),motivo:'Espaço entregue sem limpeza',de:mais(HOJE,-60),ate:mais(HOJE,-30)});
   st.res.push({id:st.seq++,g:livre.id,i:0,d:HOJE,s:10,e:14,who:'Troca de lâmpadas',mat:'',n:0,c:0,val:0,st:'bloq',conv:[]});
   return st;
 }
+function vale(x,d){return d>=x.de&&d<=x.ate&&x.dias.includes(dt(d).getDay())}
+function restrito(g,i,d,s,e){return S.restr.find(x=>x.g===g&&(x.i<0||x.i===i)&&vale(x,d)&&x.s<e&&x.e>s)}
+function suspenso(mat){return S.susp.find(x=>x.mat===mat&&!x.fim&&x.de<=HOJE&&x.ate>=HOJE)}
+function matDe(n){const p=PESSOAS.indexOf(n);return n===EU.nome?EU.mat:p>=0?'9001'+(p+10):'sem cadastro'}
 function cod(id,k){return 'AV'+String((id*7919+k*631)%900000+100000)}
 function horas(g,d){ // areia: horário publicado; demais: suposição do protótipo
   const w=dt(d).getDay(),f=w===0||w===6;
@@ -294,12 +313,12 @@ function horas(g,d){ // areia: horário publicado; demais: suposição do protó
 function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}}
 function carregar(){try{const x=JSON.parse(localStorage.getItem(CH));if(x&&Math.abs(dif(HOJE,x.semente))<7)return x}catch(e){}return semear()}
 S=carregar();
-const V={perfil:'assoc',tela:'reservar',dia:HOJE,n:4,cat:'',mdia:HOJE,mcat:'',q:'',fst:'prox',fcat:'',pq:'',mes:HOJE.slice(0,7),tipo:''};
+const V={perfil:'assoc',tela:'reservar',dia:HOJE,n:4,cat:'',mdia:HOJE,mcat:'',q:'',fst:'prox',fcat:'',pq:'',mes:HOJE.slice(0,7),tipo:'',aba:'restr'};
 const E=id=>S.esp.find(x=>x.id===id);
 const nomeU=o=>E(o.g).un[o.i];
 const ativo=o=>o.st!=='canc';
 const doDia=(g,i,d)=>S.res.filter(o=>o.g===g&&o.i===i&&o.d===d&&ativo(o));
-const choca=(g,i,d,s,e)=>S.res.some(o=>o.g===g&&o.i===i&&o.d===d&&ativo(o)&&o.s<e&&o.e>s);
+const choca=(g,i,d,s,e)=>!!restrito(g,i,d,s,e)||S.res.some(o=>o.g===g&&o.i===i&&o.d===d&&ativo(o)&&o.s<e&&o.e>s);
 const passou=(d,h)=>d<HOJE||(d===HOJE&&h<=new Date().getHours());
 const livreH=(g,i,d,h)=>{const[a,f]=horas(g,d);return h>=a&&h<f&&!passou(d,h)&&!choca(g.id,i,d,h,h+1)};
 const livreD=(g,i,d)=>d>=HOJE&&!choca(g.id,i,d,ABRE,FECHA);
@@ -325,7 +344,7 @@ function planta(k){
 
 /* ---------- telas ---------- */
 const MENU={assoc:[['reservar','Reservar'],['minhas','Reservas'],['eventos','Eventos'],['extrato','Extrato']],
- admin:[['mapa','Mapa'],['todas','Reservas'],['portaria','Portaria'],['espacos','Espaços'],['relatorios','Relatórios']]};
+ admin:[['mapa','Mapa'],['todas','Reservas'],['portaria','Portaria'],['espacos','Espaços'],['regras','Regras'],['relatorios','Relatórios']]};
 function render(){
   document.querySelectorAll('.perfil button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V.perfil));
   $('#nav').innerHTML=MENU[V.perfil].map(([k,n])=>`<button data-a="tela" data-v="${k}" ${V.tela===k?'aria-current="page"':''}>${n}</button>`).join('');
@@ -348,6 +367,7 @@ reservar(){
   <div class="busca"><label>Outra data<input type="date" data-c="dia" value="${V.dia}" min="${HOJE}"></label>
   <label>Pessoas<input type="number" inputmode="numeric" min="1" max="300" data-c="n" value="${V.n}" style="width:110px"></label>
   <label>Tipo de espaço<select data-c="cat">${optCat(V.cat)}</select></label></div></div></section><div class="miolo">`;
+  const sp=suspenso(EU.mat);if(sp)h+=`<div class="vazio" style="border-left:6px solid var(--erro)"><h3>Suas reservas estão suspensas até ${curto(sp.ate)}</h3><p>Motivo: ${esc(sp.motivo)}. As reservas que você já tem continuam valendo. Dúvidas? Fale com a administração.</p></div>`;
   for(const c in CAT){const gs=cabe.filter(g=>g.cat===c);if(!gs.length)continue;
     h+=`<section class="sec"><h2>${CAT[c]}</h2><div class="grade">${gs.map(cartao).join('')}</div></section>`}
   if(!cabe.length)h+=`<div class="vazio"><h3>Nenhum espaço comporta ${V.n} pessoas</h3><p>O maior é o Centro de Eventos, para ${E('cen').cap}. Diminua o grupo ou veja todos os tipos de espaço.</p></div>`;
@@ -376,10 +396,10 @@ mapa(){
   const d=V.mdia,hj=S.res.filter(o=>o.d===d&&ativo(o)),r=hj.filter(o=>o.st==='ok');
   const ag=new Date(),pos=(ag.getHours()+ag.getMinutes()/60-ABRE)/14*100;
   let ls='';for(const g of S.esp.filter(g=>!V.mcat||g.cat===V.mcat))g.un.forEach((u,i)=>{
-    ls+=`<div class="ml" style="--cor:var(--${g.cat})"><div class="nome">${esc(u)}</div><div class="trilho" data-a="trilho" data-g="${g.id}" data-i="${i}">${doDia(g.id,i,d).map(o=>`<button class="blc ${o.st==='bloq'?'bloq':''}" data-a="ver" data-v="${o.id}" style="left:${(o.s-ABRE)/14*100}%;width:calc(${(o.e-o.s)/14*100}% - 2px)" title="${esc(o.who)}, ${hh(o.s)} às ${hh(o.e)}">${esc(o.who)}</button>`).join('')}${d===HOJE&&pos>0&&pos<100?`<div class="agora" style="left:${pos}%"></div>`:''}</div></div>`});
-  return `<div class="miolo">${cab(longo(d),`${pl(r.length,'reserva','reservas')}, ${pl(r.reduce((a,o)=>a+o.n,0),'pessoa esperada','pessoas esperadas')}, ${pl(hj.length-r.length,'bloqueio','bloqueios')}`,`<button class="bt pri" data-a="nova">Nova reserva ou bloqueio</button>`)}
+    ls+=`<div class="ml" style="--cor:var(--${g.cat})"><div class="nome">${esc(u)}</div><div class="trilho" data-a="trilho" data-g="${g.id}" data-i="${i}">${doDia(g.id,i,d).map(o=>`<button class="blc ${o.st==='bloq'?'bloq':''}" data-a="ver" data-v="${o.id}" style="left:${(o.s-ABRE)/14*100}%;width:calc(${(o.e-o.s)/14*100}% - 2px)" title="${esc(o.who)}, ${hh(o.s)} às ${hh(o.e)}">${esc(o.who)}</button>`).join('')}${S.restr.filter(x=>x.g===g.id&&(x.i<0||x.i===i)&&vale(x,d)).map(x=>`<button class="blc bloq restr" data-a="verR" data-v="${x.id}" style="left:${(x.s-ABRE)/14*100}%;width:calc(${(x.e-x.s)/14*100}% - 2px)">${esc(x.tipo)}</button>`).join('')}${d===HOJE&&pos>0&&pos<100?`<div class="agora" style="left:${pos}%"></div>`:''}</div></div>`});
+  return `<div class="miolo">${cab(longo(d),`${pl(r.length,'reserva','reservas')}, ${pl(r.reduce((a,o)=>a+o.n,0),'pessoa esperada','pessoas esperadas')}, ${pl(hj.length-r.length,'bloqueio','bloqueios')}, ${pl(S.restr.filter(x=>vale(x,d)).length,'restrição','restrições')}`,`<button class="bt pri" data-a="nova">Nova reserva ou bloqueio</button>`)}
   <div class="filtros"><button class="bt" data-a="mdia" data-v="-1" aria-label="Dia anterior">‹</button><button class="bt" data-a="mdia" data-v="0">Hoje</button><button class="bt" data-a="mdia" data-v="1" aria-label="Próximo dia">›</button><label>Data<input type="date" data-c="mdia" value="${d}"></label><label>Mostrar<select data-c="mcat">${optCat(V.mcat)}</select></label></div>
-  <div class="leg">${Object.entries(CAT).map(([k,n])=>`<span style="--cor:var(--${k})"><i></i>${n}</span>`).join('')}<span><i style="background:repeating-linear-gradient(135deg,#a9bab7 0 3px,#eaf0ee 3px 6px)"></i>Bloqueio</span><span class="muted">Clique em um horário vazio para reservar</span></div>
+  <div class="leg">${Object.entries(CAT).map(([k,n])=>`<span style="--cor:var(--${k})"><i></i>${n}</span>`).join('')}<span><i style="background:repeating-linear-gradient(135deg,#a9bab7 0 3px,#eaf0ee 3px 6px)"></i>Bloqueio ou restrição</span><span class="muted">Clique em um horário vazio para reservar</span></div>
   <div class="mapa" tabindex="0" aria-label="Ocupação do dia por espaço"><div class="in"><div class="ml hd"><div class="nome">Espaço</div><div class="trilho num">${Array.from({length:14},(_,k)=>`<span>${hh(ABRE+k)}</span>`).join('')}</div></div>${ls}</div></div></div>`;
 },
 todas(){
@@ -436,7 +456,7 @@ const valor=()=>{const g=E(F.g);return g.modo==='dia'?(F.meia?g.meia:g.taxa):F.c
 function formR(err){
   const g=E(F.g),d=V.dia;let c='';
   if(g.un.length>1)c+=`<fieldset><legend>Qual?</legend><div class="ops" style="grid-template-columns:repeat(auto-fill,minmax(${g.un.length>4?60:150}px,1fr))">${g.un.map((u,i)=>`<button class="op" data-a="fu" data-v="${i}" aria-label="${esc(u)}" aria-pressed="${i===F.i}" ${(g.modo==='dia'?livreD(g,i,d):temH(g,i,d))?'':'disabled'}>${g.un.length>4?i+1:esc(u)}</button>`).join('')}</div></fieldset>`;
-  let pode=true;
+  let pode=true;const sp=suspenso(EU.mat);
   if(g.modo==='hora'){const[a,b]=horas(g,d);let o='';for(let h=a;h<b;h++)o+=`<button class="op num" data-a="fh" data-v="${h}" aria-pressed="${h===F.h}" ${livreH(g,F.i,d,h)?'':'disabled'}>${hh(h)}</button>`;
     c+=`<fieldset><legend>Horário de início</legend><div class="ops">${o}</div></fieldset>`;
     if(F.h!=null){const d2=livreH(g,F.i,d,F.h+1);if(!d2)F.dur=1;c+=`<fieldset><legend>Duração</legend><div class="ops"><button class="op" data-a="fd" data-v="1" aria-pressed="${F.dur===1}">1 hora</button><button class="op" data-a="fd" data-v="2" aria-pressed="${F.dur===2}" ${d2?'':'disabled'}>2 horas</button></div></fieldset>`}
@@ -446,7 +466,7 @@ function formR(err){
   const fora=g.prazo&&dif(d,HOJE)<g.prazo;
   c+=`<div class="conta num"><div><span>${g.modo==='dia'?'Taxa de uso':g.conv?`Convidados: ${rs(g.conv)} por hora`:'Uso do espaço'}</span></div><div class="tot"><span>Total</span><span id="tot">${valor()?rs(valor()):'Gratuito'}</span></div></div>
   <p style="margin-top:12px">${g.prazo?(fora?`<b>Atenção:</b> esta data já está dentro do prazo mínimo de ${pl(g.prazo,'dia','dias')} para cancelar. Se desistir, pode haver multa.`:`Cancelamento sem multa até ${longo(mais(d,-g.prazo)).toLowerCase()}.`):'Pode cancelar a qualquer momento.'}</p>
-  ${err?`<p class="err" role="alert">${err}</p>`:''}<div class="acoes"><button class="bt pri" data-a="reservar" ${pode?'':'disabled'}>${g.modo==='hora'&&F.h==null?'Escolha um horário':pode?'Reservar':'Indisponível neste dia'}</button></div>`;
+  ${err?`<p class="err" role="alert">${err}</p>`:''}<div class="acoes"><button class="bt pri" data-a="reservar" ${pode&&!sp?'':'disabled'}>${sp?'Reservas suspensas':g.modo==='hora'&&F.h==null?'Escolha um horário':pode?'Reservar':'Indisponível neste dia'}</button></div>`;
   mostra(esc(g.nome),longo(d)+(g.obs?'. '+esc(g.obs):''),c);
 }
 function lerF(){F.n=Math.floor(+$('#fn').value)||0;F.c=Math.max(0,Math.floor(+$('#fc').value)||0)}
@@ -454,6 +474,7 @@ function ver(id,extra=''){
   const o=S.res.find(x=>x.id==id);if(!o)return;const g=E(o.g),fut=o.d>=HOJE&&ativo(o),adm=V.perfil==='admin';let c='';
   if(o.st==='bloq')return mostra('Bloqueio: '+esc(o.who),`${esc(nomeU(o))}, ${longo(o.d).toLowerCase()}, ${quando(o)}`,adm&&fut?`<div class="acoes"><button class="bt per" data-a="desbloq" data-v="${o.id}">Remover bloqueio</button></div>`:'');
   c+=`<div class="conta num"><div><span>${adm?esc(o.who)+', matrícula '+esc(o.mat):pl(o.n,'pessoa','pessoas')}</span><b>${o.val?rs(o.val):'Gratuito'}</b></div>${adm?`<div><span>${pl(o.n,'pessoa','pessoas')}, ${o.c} não associados</span></div>`:''}</div>`;
+  if(o.rec)c+='<p style="margin-top:14px"><span class="selo">Reserva recorrente</span></p>';
   if(o.st==='canc')c+='<p style="margin-top:14px"><span class="selo ve">Cancelada</span></p>';
   c+=`<h3 style="margin:20px 0 8px">Convidados com nome na portaria</h3>`;
   c+=o.conv.length?o.conv.map((x,k)=>`<div class="conv"><div><b>${esc(x.nome)}</b><br><span class="selo ${x.st==='Aguardando'?'am':''}">${x.ent?'Entrou às '+x.ent:x.st}</span></div>${fut?(x.st==='Aguardando'?`<button class="bt" data-a="confirma" data-v="${o.id}" data-k="${k}">Confirmar presença</button>`:`<button class="bt" data-a="qr" data-v="${o.id}" data-k="${k}">Ver QR Code</button>`):''}</div>`).join(''):`<p class="muted">Ninguém ainda.${fut?' Adicione os convidados para agilizar a entrada.':''}</p>`;
@@ -473,7 +494,7 @@ function nova(g='campo',i=0,h=9,tipo='ok',err,v={}){
   mostra(tipo==='ok'?'Nova reserva':'Novo bloqueio',longo(V.mdia),`<fieldset><legend>O que registrar?</legend><div class="ops" style="grid-template-columns:1fr 1fr"><button class="op" data-a="ntipo" data-v="ok" aria-pressed="${tipo==='ok'}">Reserva</button><button class="op" data-a="ntipo" data-v="bloq" aria-pressed="${tipo!=='ok'}">Bloqueio</button></div></fieldset>
   <label class="campo">Espaço<select id="nu">${op}</select></label>
   <div class="dois"><label class="campo">Início${H('ns',ABRE,FECHA-1,h)}</label><label class="campo">Fim${H('ne',ABRE+1,FECHA,v.e||(G.modo==='dia'?FECHA:h+1))}</label></div>
-  <label class="campo">${tipo==='ok'?'Associado':'Motivo'}<input id="nw" maxlength="60" value="${esc(v.w||'')}" ${tipo==='ok'?'list="pes"':'placeholder="Ex.: manutenção"'}></label><datalist id="pes">${PESSOAS.map(p=>`<option>${p}</option>`).join('')}</datalist>
+  <label class="campo">${tipo==='ok'?'Associado':'Motivo'}<input id="nw" maxlength="60" value="${esc(v.w||'')}" ${tipo==='ok'?'list="pes"':'placeholder="Ex.: manutenção"'}></label><datalist id="pes">${TODOS.map(p=>`<option>${p}</option>`).join('')}</datalist>
   ${tipo==='ok'?`<div class="dois"><label class="campo">Total de pessoas<input id="nn" type="number" min="1" value="${v.n||4}"></label><label class="campo">Não associados<input id="nc" type="number" min="0" value="${v.c||0}"></label></div><p class="muted" style="margin-top:12px">Churrasqueiras e salões são reservados pelo dia inteiro.</p>`:''}
   ${err?`<p class="err" role="alert">${err}</p>`:''}<div class="acoes"><button class="bt pri" data-a="nsalvar">${tipo==='ok'?'Reservar':'Bloquear'}</button></div>`);
 }
@@ -492,6 +513,7 @@ const A={
  abrir, fechar(){D.close()}, ver(v){ver(v)}, editar(v){editar(v)},
  fu(v){lerF();F.i=+v;F.h=null;F.dur=1;formR()}, fh(v){lerF();F.h=+v;formR()}, fd(v){lerF();F.dur=+v;formR()}, fm(v){lerF();F.meia=!!v;formR()},
  reservar(){lerF();const g=E(F.g),s=g.modo==='dia'?9:F.h,e=g.modo==='dia'?FECHA:F.h+F.dur,lim=F.meia?g.cap/2:g.cap;
+  if(suspenso(EU.mat))return formR('Suas reservas estão suspensas.');
   if(F.n<1)return formR('Informe quantas pessoas vão.');
   if(F.n>lim)return formR(`${F.meia?'Metade do espaço':'Este espaço'} comporta até ${lim} pessoas.`);
   if(F.c>=F.n)return formR('Os não associados precisam ser menos que o total, porque você também conta.');
@@ -519,8 +541,10 @@ const A={
   if(!w)return er(t==='ok'?'Informe o associado.':'Informe o motivo do bloqueio.');
   if(t==='ok'&&(n<1||n>G.cap))return er(`Este espaço comporta de 1 a ${G.cap} pessoas.`);
   if(c>=n&&t==='ok')return er('Os não associados precisam ser menos que o total.');
+  if(t==='ok'&&suspenso(matDe(w)))return er(`${w} está com reservas suspensas até ${curto(suspenso(matDe(w)).ate)}.`);
+  if(restrito(g,+i,V.mdia,s,e))return er(`Há uma restrição neste horário: ${restrito(g,+i,V.mdia,s,e).tipo}.`);
   if(choca(g,+i,V.mdia,s,e))return er('Já existe reserva ou bloqueio neste horário.');
-  const p=PESSOAS.indexOf(w),o={id:S.seq++,g,i:+i,d:V.mdia,s,e,who:w,mat:t==='ok'?(p>=0?'9001'+(p+10):'sem cadastro'):'',n,c,val:t==='ok'?(G.modo==='dia'?G.taxa:c*G.conv*(e-s)):0,st:t,conv:[]};S.res.push(o);D.close();
+  const o={id:S.seq++,g,i:+i,d:V.mdia,s,e,who:w,mat:t==='ok'?matDe(w):'',n,c,val:t==='ok'?(G.modo==='dia'?G.taxa:c*G.conv*(e-s)):0,st:t,conv:[]};S.res.push(o);D.close();
   fim(t==='ok'?'Reservado':'Bloqueado',`${t==='ok'?'Reservou':'Bloqueou'} ${nomeU(o)} em ${curto(o.d)} (${w})`)},
  esalvar(v){const g=E(v),c=+$('#ec').value,x=+$('#ev').value,p=+$('#ep').value;if(!(c>=1)||!(x>=0)||!(p>=0)||$('#ev').value===''||$('#ep').value==='')return editar(v,'Preencha capacidade, valor e prazo com números válidos.');
   g.cap=Math.floor(c);if(g.modo==='dia')g.taxa=x;else g.conv=x;g.prazo=Math.floor(p);g.fechado=$('#ef').checked;D.close();fim('Alterações salvas','Alterou as regras de '+g.nome)},
@@ -535,6 +559,84 @@ document.addEventListener('change',ev=>{const k=ev.target.dataset.c;if(!k)return
   V[k]=v;render();$(`[data-c="${k}"]`)?.focus({preventScroll:true})});
 document.addEventListener('input',ev=>{const k=ev.target.dataset.i;if(k&&k in V){V[k]=ev.target.value;$('#res').innerHTML=k==='q'?tabela():gate()}
   if(ev.target.id==='fc'||ev.target.id==='fn'){lerF();$('#tot').textContent=valor()?rs(valor()):'Gratuito'}});
+
+/* ---------- regras: restrições, reservas recorrentes e suspensões ---------- */
+const SEMANA=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const TIPOSR=['Torneio','Escolinha','Treino','Evento','Manutenção'];
+const TODOS=[EU.nome,...PESSOAS];
+const optU=(sel,todas)=>S.esp.map(x=>x.un.length>1?`<optgroup label="${esc(x.nome)}">${todas?`<option value="${x.id}:-1">${esc(x.nome)}: todos</option>`:''}${x.un.map((u,k)=>`<option value="${x.id}:${k}">${esc(u)}</option>`).join('')}</optgroup>`:`<option value="${x.id}:0">${esc(x.nome)}</option>`).join('');
+const optH=(a,b,s)=>Array.from({length:b-a+1},(_,k)=>`<option value="${a+k}" ${a+k===s?'selected':''}>${hh(a+k)}</option>`).join('');
+const optP=()=>TODOS.map(p=>`<option>${p}</option>`).join('');
+const nomeX=x=>x.i<0?E(x.g).nome+' (todos)':E(x.g).un[x.i];
+const periodo=x=>x.de===x.ate?curto(x.de):`${curto(x.de)} a ${curto(x.ate)}`;
+const mantidas=x=>S.res.filter(o=>o.st==='ok'&&o.d>=HOJE&&o.g===x.g&&(x.i<0||o.i===x.i)&&vale(x,o.d)&&o.s<x.e&&o.e>x.s).length;
+const futuras=x=>S.res.filter(o=>o.rec===x.id&&o.st==='ok'&&!passou(o.d,o.s));
+const erro=t=>{$('#ferr').textContent=t};
+const ERR='<p class="err" id="ferr" role="alert"></p>';
+const tab=(h,l)=>`<div class="tab"><table class="cartoes"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}<th></th></tr></thead><tbody class="num">${l.join('')}</tbody></table></div>`;
+const vaz=(t,p)=>`<div class="vazio"><h3>${t}</h3><p>${p}</p></div>`;
+
+T.regras=()=>{
+  const ab={restr:'Restrições',recs:'Recorrentes',susp:'Suspensões'};
+  let c='',bt='',tx='';
+  if(V.aba==='restr'){tx='Períodos em que um espaço não aceita reservas. As reservas já marcadas são mantidas.';bt='Nova restrição';
+    const l=S.restr.filter(x=>x.ate>=HOJE).sort((a,b)=>a.de<b.de?-1:1);
+    c=l.length?tab(['Espaço','Tipo','Período','Dias e horário','Já marcadas'],l.map(x=>`<tr><td><b>${esc(nomeX(x))}</b></td><td>${esc(x.tipo)}${x.obs?`<br><span class="muted">${esc(x.obs)}</span>`:''}</td><td>${periodo(x)}</td><td>${x.dias.length===7?'Todos os dias':cap(x.dias.map(d=>SEMANA[d]).join(', '))}, ${hh(x.s)} às ${hh(x.e)}</td><td>${mantidas(x)?`<span class="selo am">${pl(mantidas(x),'reserva','reservas')}</span>`:'Nenhuma'}</td><td><button class="bt" data-a="rRem" data-v="${x.id}" aria-label="Remover restrição de ${esc(nomeX(x))}">Remover</button></td></tr>`)):vaz('Nenhuma restrição em vigor','Crie uma para torneios, escolinhas ou manutenção.');
+  }else if(V.aba==='recs'){tx='Reservas que se repetem no mesmo dia da semana. Datas ocupadas são puladas.';bt='Nova recorrente';
+    c=S.recs.length?tab(['Espaço','Associado','Repete','Período','Próximas'],S.recs.map(x=>`<tr><td><b>${esc(nomeX(x))}</b></td><td>${esc(x.who)}</td><td>${x.cada===2?'A cada duas semanas':'Toda semana'}, ${SEMANA[x.dia]}, ${E(x.g).modo==='dia'?'dia inteiro':hh(x.s)+' às '+hh(x.e)}</td><td>${periodo(x)}</td><td>${x.fim?'<span class="selo ve">Encerrada</span>':pl(futuras(x).length,'data','datas')}</td><td>${x.fim||!futuras(x).length?'':`<button class="bt" data-a="cFim" data-v="${x.id}" aria-label="Encerrar a recorrente de ${esc(x.who)}">Encerrar</button>`}</td></tr>`)):vaz('Nenhuma reserva recorrente','Crie uma para grupos que jogam toda semana.');
+  }else{tx='Durante a suspensão o associado não faz novas reservas. As que ele já tem são mantidas.';bt='Nova suspensão';
+    c=S.susp.length?tab(['Associado','Motivo','Período','Situação'],[...S.susp].sort((a,b)=>a.de<b.de?1:-1).map(x=>{const s=x.fim||x.ate<HOJE?'Encerrada':x.de>HOJE?'Agendada':'Em vigor';return `<tr><td><b>${esc(x.who)}</b> <span class="muted">${x.mat}</span></td><td>${esc(x.motivo)}</td><td>${periodo(x)}</td><td><span class="selo ${s==='Em vigor'?'ve':s==='Agendada'?'am':''}">${s}</span></td><td>${s==='Encerrada'?'':`<button class="bt" data-a="sFim" data-v="${x.id}" aria-label="Encerrar suspensão de ${esc(x.who)}">Encerrar</button>`}</td></tr>`})):vaz('Ninguém suspenso','As suspensões registradas aparecem aqui.');
+  }
+  return `<div class="miolo">${cab('Regras',tx,`<button class="bt pri" data-a="gNova">${bt}</button>`)}<div class="abas" role="group" aria-label="Tipo de regra">${Object.entries(ab).map(([k,n])=>`<button data-a="aba" data-v="${k}" aria-pressed="${V.aba===k}">${n}</button>`).join('')}</div>${c}</div>`;
+};
+function verR(id){const x=S.restr.find(r=>r.id==id);
+  mostra('Restrição: '+esc(x.tipo),`${esc(nomeX(x))}, ${periodo(x)}, ${hh(x.s)} às ${hh(x.e)}`,`${x.obs?`<p style="margin-top:14px">${esc(x.obs)}</p>`:''}<div class="acoes"><button class="bt per" data-a="rRem" data-v="${x.id}">Remover restrição</button></div>`)}
+const par=()=>{const[g,i]=$('#xu').value.split(':');return{g,i:+i,s:+$('#xs').value,e:+$('#xe').value,de:$('#xd').value,ate:$('#xa').value}};
+const datas=(a,b)=>`<div class="dois"><label class="campo">De<input type="date" id="xd" min="${HOJE}" value="${a}"></label><label class="campo">Até<input type="date" id="xa" min="${HOJE}" value="${b}"></label></div>`;
+const horasF=(a,b)=>`<div class="dois"><label class="campo">Início<select id="xs">${optH(ABRE,FECHA-1,a)}</select></label><label class="campo">Fim<select id="xe">${optH(ABRE+1,FECHA,b)}</select></label></div>`;
+const errData=(de,ate)=>!de||!ate?'Preencha as duas datas.':de<HOJE?'A data inicial não pode ter passado.':ate<de?'A data final precisa ser igual ou depois da inicial.':dif(ate,de)>366?'O período pode ter no máximo um ano.':'';
+Object.assign(A,{
+ aba(v){V.aba=v;render();$(`.abas [data-v="${v}"]`).focus()},
+ verR(v){verR(v)},
+ gNova(){
+  if(V.aba==='restr')mostra('Nova restrição','O espaço não aceita novas reservas nesses dias e horários.',`<label class="campo">Espaço<select id="xu">${optU('',true)}</select></label><label class="campo">Tipo<select id="xt">${TIPOSR.map(t=>`<option>${t}</option>`).join('')}</select></label>${datas(HOJE,HOJE)}<fieldset><legend>Dias da semana</legend><div class="sem">${SEMANA.map((n,k)=>`<label><input type="checkbox" name="xw" value="${k}" checked aria-label="${n}">${n.slice(0,3)}</label>`).join('')}</div></fieldset>${horasF(ABRE,FECHA)}<label class="campo">Observação (opcional)<input id="xo" maxlength="80"></label>${ERR}<div class="acoes"><button class="bt pri" data-a="rSalvar">Criar restrição</button></div>`);
+  else if(V.aba==='recs')mostra('Nova recorrente','',`<label class="campo">Espaço<select id="xu">${optU()}</select></label><label class="campo">Associado<select id="xp">${optP()}</select></label><div class="dois"><label class="campo">Dia da semana<select id="xw">${SEMANA.map((n,k)=>`<option value="${k}" ${k===dt(HOJE).getDay()?'selected':''}>${cap(n)}</option>`).join('')}</select></label><label class="campo">Repete<select id="xc"><option value="1">Toda semana</option><option value="2">A cada duas semanas</option></select></label></div>${horasF(19,20)}${datas(HOJE,mais(HOJE,60))}<div class="dois"><label class="campo">Total de pessoas<input id="xn" type="number" inputmode="numeric" min="1" value="4"></label><label class="campo">Não associados<input id="xq" type="number" inputmode="numeric" min="0" value="0"></label></div><p class="muted" style="margin-top:12px">Churrasqueiras e salões são reservados pelo dia inteiro.</p>${ERR}<div class="acoes"><button class="bt pri" data-a="cSalvar">Criar recorrente</button></div>`);
+  else mostra('Nova suspensão','',`<label class="campo">Associado<select id="xp">${optP()}</select></label><label class="campo">Motivo<input id="xo" maxlength="80"></label>${datas(HOJE,mais(HOJE,30))}${ERR}<div class="acoes"><button class="bt pri" data-a="sSalvar">Suspender</button></div>`);
+ },
+ rSalvar(){const p=par(),dias=[...document.querySelectorAll('[name=xw]:checked')].map(x=>+x.value),m=errData(p.de,p.ate);
+  if(m)return erro(m);if(!dias.length)return erro('Marque pelo menos um dia da semana.');if(p.e<=p.s)return erro('O fim precisa ser depois do início.');
+  const x={id:S.seq++,...p,dias,tipo:$('#xt').value,obs:$('#xo').value.trim()};
+  let tem=false;for(let d=x.de;d<=x.ate&&!tem;d=mais(d,1))tem=vale(x,d);
+  if(!tem)return erro('Nenhum dos dias marcados cai nesse período.');
+  S.restr.push(x);const q=mantidas(x);D.close();fim('Restrição criada',`Restringiu ${nomeX(x)}, ${periodo(x)} (${x.tipo})`);
+  if(q)mostra('Restrição criada',`${esc(nomeX(x))}, ${periodo(x)}`,`<p style="margin-top:14px">${pl(q,'reserva já marcada','reservas já marcadas')} nesse período ${q===1?'foi mantida':'foram mantidas'}. Se o espaço não puder ser usado, cancele na tela Reservas.</p><div class="acoes"><button class="bt pri" data-a="fechar">Entendi</button></div>`)},
+ rRem(v){const x=S.restr.find(r=>r.id==v);mostra('Remover esta restrição?',`${esc(nomeX(x))}, ${periodo(x)}`,`<p style="margin-top:14px">Os horários voltam a aceitar reservas.</p><div class="acoes"><button class="bt per" data-a="rRem2" data-v="${v}">Remover restrição</button><button class="bt" data-a="fechar">Manter restrição</button></div>`)},
+ rRem2(v){const x=S.restr.find(r=>r.id==v);S.restr=S.restr.filter(r=>r!==x);D.close();fim('Restrição removida',`Removeu a restrição de ${nomeX(x)}, ${periodo(x)}`)},
+ cSalvar(){const p=par(),g=E(p.g),who=$('#xp').value,mat=matDe(who),n=Math.floor(+$('#xn').value),c=Math.floor(+$('#xq').value)||0,dia=+$('#xw').value,cada=+$('#xc').value;
+  const m=errData(p.de,p.ate);if(m)return erro(m);
+  if(g.modo==='dia'){p.s=9;p.e=FECHA}
+  if(p.e<=p.s)return erro('O fim precisa ser depois do início.');
+  if(!(n>=1&&n<=g.cap))return erro(`Este espaço comporta de 1 a ${g.cap} pessoas.`);
+  if(c<0||c>=n)return erro('Os não associados precisam ser menos que o total.');
+  if(suspenso(mat))return erro(`${who} está com reservas suspensas até ${curto(suspenso(mat).ate)}.`);
+  let d=p.de;while(dt(d).getDay()!==dia)d=mais(d,1);
+  if(d>p.ate)return erro(`Não há ${SEMANA[dia]} nesse período.`);
+  const[ab,fe]=horas(g,d);if(g.modo==='hora'&&(p.s<ab||p.e>fe))return erro(`Neste dia o espaço funciona das ${hh(ab)} às ${hh(fe)}.`);
+  const x={id:S.seq++,...p,dia,cada,who,mat},fez=[],pul=[];
+  for(;d<=p.ate;d=mais(d,7*cada)){if(passou(d,p.s)||choca(p.g,p.i,d,g.modo==='dia'?ABRE:p.s,p.e))pul.push(d);else fez.push(d)}
+  if(!fez.length)return erro('Todas as datas desse período já estão ocupadas ou já passaram.');
+  for(const k of fez)S.res.push({id:S.seq++,rec:x.id,g:p.g,i:p.i,d:k,s:p.s,e:p.e,who,mat,n,c,val:g.modo==='dia'?g.taxa:c*g.conv*(p.e-p.s),st:'ok',conv:[]});
+  S.recs.push(x);D.close();fim('Recorrente criada',`Criou recorrente em ${nomeX(x)}, ${SEMANA[dia]}, para ${who} (${pl(fez.length,'data','datas')})`);
+  if(pul.length)mostra('Recorrente criada',`${pl(fez.length,'data reservada','datas reservadas')}`,`<p style="margin-top:14px">${pl(pul.length,'data foi pulada','datas foram puladas')} por já estar ${pul.length===1?'ocupada':'ocupadas'}, restritas ou no passado:</p><p class="num"><b>${pul.map(curto).join(', ')}</b></p><div class="acoes"><button class="bt pri" data-a="fechar">Entendi</button></div>`)},
+ cFim(v){const x=S.recs.find(r=>r.id==v),q=futuras(x).length;mostra('Encerrar esta recorrente?',`${esc(nomeX(x))}, ${esc(x.who)}`,`<p style="margin-top:14px">${pl(q,'reserva futura será cancelada','reservas futuras serão canceladas')}. As que já passaram continuam no histórico.</p><div class="acoes"><button class="bt per" data-a="cFim2" data-v="${v}">Encerrar recorrente</button><button class="bt" data-a="fechar">Manter recorrente</button></div>`)},
+ cFim2(v){const x=S.recs.find(r=>r.id==v),l=futuras(x);l.forEach(o=>o.st='canc');x.fim=HOJE;D.close();fim('Recorrente encerrada',`Encerrou recorrente de ${x.who} em ${nomeX(x)} (${pl(l.length,'reserva cancelada','reservas canceladas')})`)},
+ sSalvar(){const who=$('#xp').value,mat=matDe(who),motivo=$('#xo').value.trim(),de=$('#xd').value,ate=$('#xa').value;
+  if(!motivo)return erro('Informe o motivo da suspensão.');const m=errData(de,ate);if(m)return erro(m);
+  if(S.susp.some(x=>x.mat===mat&&!x.fim&&x.de<=ate&&x.ate>=de))return erro(`${who} já tem uma suspensão nesse período.`);
+  S.susp.push({id:S.seq++,who,mat,motivo,de,ate});D.close();fim('Suspensão registrada',`Suspendeu ${who}, ${curto(de)} a ${curto(ate)}`)},
+ sFim(v){const x=S.susp.find(r=>r.id==v);mostra('Encerrar esta suspensão?',esc(x.who),`<p style="margin-top:14px">O associado volta a poder reservar agora.</p><div class="acoes"><button class="bt per" data-a="sFim2" data-v="${v}">Encerrar suspensão</button><button class="bt" data-a="fechar">Manter suspensão</button></div>`)},
+ sFim2(v){const x=S.susp.find(r=>r.id==v);x.fim=HOJE;D.close();fim('Suspensão encerrada','Encerrou a suspensão de '+x.who)}
+});
 render();
 </script>
 </body>
