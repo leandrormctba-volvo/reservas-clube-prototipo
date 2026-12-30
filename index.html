@@ -7,74 +7,76 @@
 <title>Clube AV (proposta de novo site)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
 <style>
 :root{
-  --pinho:#0f3b3f; --pinho2:#1b555a; --tinta:#10302f; --suave:#4b6664; --fundo:#e8f0ee; --papel:#fff;
-  --linha:#c5d5d2; --bola:#f4c534; --erro:#a3271f;
-  --campos:#2f7d4f; --quadras:#b0502d; --churras:#5b4636; --saloes:#1d5c96;
+  --pinho:#17343b; --pinho2:#25484f; --tinta:#1b2d33; --suave:#52666c; --fundo:#f2f4f3; --papel:#fff;
+  --linha:#d9e0df; --bola:#e4cfa3; --erro:#94362f;
+  --campos:#4d7561; --quadras:#96604d; --churras:#6b5d52; --saloes:#4a6780;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--fundo);color:var(--tinta);font:400 16px/1.5 "Familjen Grotesk","Segoe UI",system-ui,sans-serif}
+html{-webkit-text-size-adjust:100%;font-size:112.5%}
+body{margin:0;background:var(--fundo);color:var(--tinta);font:400 1rem/1.55 "Familjen Grotesk","Segoe UI",system-ui,sans-serif}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(1.8rem,5vw,2.9rem);line-height:1.08;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h1,.gr,#dt,.marca{font-family:Marcellus,Georgia,serif}
+h1{font-size:clamp(1.95rem,5vw,3.1rem);line-height:1.12;font-weight:400;text-wrap:balance}
+#dt{font-size:1.6rem;font-weight:400}
 h2{font-size:1.35rem;line-height:1.2;font-weight:700}
 h3{font-size:1.1rem;line-height:1.25;font-weight:700}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid #1d5c96;outline-offset:2px}
+:focus-visible{outline:3px solid #4a6780;outline-offset:2px}
 .escuro :focus-visible{outline-color:var(--bola)}
 .miolo{width:min(1180px,100% - 32px);margin-inline:auto}
 .muted{color:var(--suave)}
 .num{font-variant-numeric:tabular-nums}
 
-.aviso{background:var(--bola);font-size:.9rem;font-weight:500}
+.aviso{background:#ece4d3;font-size:.9rem;font-weight:500}
 .aviso .miolo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
 .aviso button{background:none;border:0;text-decoration:underline;padding:4px;white-space:nowrap}
 
 .topo{background:var(--pinho);color:#fff}
 .topo .miolo{display:flex;align-items:center;gap:24px;min-height:64px}
 [hidden]{display:none!important}
-.marca{font-weight:700;font-size:1.3rem;line-height:1.1;background:none;border:0;padding:10px 0;color:#fff;white-space:nowrap}
+.marca{font-weight:400;font-size:1.45rem;line-height:1.1;background:none;border:0;padding:10px 0;color:#fff;white-space:nowrap}
 .sai{background:none;border:0;color:#fff;text-decoration:underline;padding:10px 4px}
 .bt.am{background:var(--bola);border-color:var(--bola);color:var(--tinta)}
-.bt.am:hover{background:#ffd75a}
+.bt.am:hover{background:#eedcb6}
 .abre.site{padding-bottom:104px}
 .site+.miolo{margin-top:-72px}
-.clube{display:grid;gap:10px;padding:12px;background:#cfdcb9;border-radius:6px;grid-auto-rows:150px;grid-template-columns:repeat(6,1fr);grid-template-areas:"campo campo sint soc ten ten" "campo campo gin poli are are" "chu chu chu gou cen cen" "lago lago fes vip ara ara"}
-.lug{position:relative;border:0;padding:0;overflow:hidden;border-radius:3px;text-align:left;background:var(--pinho)}
-.lug .planta{position:absolute;inset:0;width:100%;height:calc(100% - 50px)}
-.lug span{position:absolute;inset:auto 0 0 0;height:50px;background:var(--pinho);color:#fff;padding:6px 10px;line-height:1.2;display:grid;align-content:center}
+.clube{display:grid;gap:10px;padding:12px;background:#fff;border-radius:20px;grid-auto-rows:168px;grid-template-columns:repeat(6,1fr);grid-template-areas:"campo campo sint soc ten ten" "campo campo gin poli are are" "chu chu chu gou cen cen" "lago lago fes vip ara ara"}
+.lug{position:relative;border:0;padding:0;overflow:hidden;border-radius:12px;text-align:left;background:var(--cor)}
+.lug .planta{position:absolute;inset:0;width:100%;height:calc(100% - 60px)}
+.lug span{position:absolute;inset:auto 0 0 0;height:60px;background:var(--cor);color:#fff;padding:0 14px 6px;line-height:1.2;display:grid;align-content:center}
 .lug b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lug small{font-size:.88rem;color:#d3e4e1}
-.lug:hover span{background:var(--pinho2)}
+.lug small{font-size:.92rem;color:#fff}
+.lug:hover{filter:brightness(1.1)}
 .lug:focus-visible{outline-offset:-3px;outline-color:var(--bola)}
 .sec2{margin-top:64px;scroll-margin-top:16px;outline:0}
 #mapa-clube{outline:0;scroll-margin-top:16px}
-.gr{font-size:clamp(1.5rem,3.4vw,2.1rem);letter-spacing:-.01em;margin-bottom:16px}
+.gr{font-size:clamp(1.65rem,3.4vw,2.3rem);font-weight:400;margin-bottom:16px}
 .prog{display:grid;grid-template-columns:220px 1fr;gap:4px 20px;padding:14px 16px;border-top:1px solid var(--linha)}
 .prog:first-child{border-top:0}
 .cont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;border-top:4px solid var(--pinho);padding-top:18px}
 .cont a{color:var(--saloes);display:inline-block;padding:8px 0}
-.pe{background:var(--pinho);color:#d3e4e1;margin:64px 0 -64px;padding:28px 0}
+.pe{background:var(--pinho);color:#cfdcdc;margin:64px 0 -64px;padding:28px 0}
 .pe p{max-width:70ch}
-.login{max-width:440px;margin:36px auto;background:#fff;border-radius:6px;padding:26px 24px}
-.aten{background:#fbe7a8;border-radius:6px;padding:10px 14px;margin-top:14px}
+.login{max-width:440px;margin:36px auto;background:#fff;border-radius:18px;padding:28px 26px}
+.aten{background:#f5e9cf;border-radius:6px;padding:10px 14px;margin-top:14px}
 .nav{display:flex;gap:4px;margin-right:auto}
-.nav button{background:none;border:0;color:#d3e4e1;padding:10px 12px;border-radius:6px;font-weight:500}
+.nav button{background:none;border:0;color:#cfdcdc;padding:10px 12px;border-radius:6px;font-weight:500}
 .nav button:hover{color:#fff}
 .nav button[aria-current=page]{color:#fff;box-shadow:inset 0 -3px var(--bola);border-radius:0}
-.perfil{display:flex;border:1px solid #6d9693;border-radius:999px;padding:3px}
+.perfil{display:flex;border:1px solid #6b888c;border-radius:999px;padding:3px}
 .perfil button{border:0;background:none;color:#fff;border-radius:999px;padding:6px 14px;font-weight:500;font-size:.95rem}
 .perfil button[aria-pressed=true]{background:#fff;color:var(--pinho)}
 
 .abre{background:var(--pinho);color:#fff;padding:28px 0 32px}
-.abre p{color:#d3e4e1;margin-top:8px;max-width:60ch}
-.dias{display:flex;gap:6px;overflow-x:auto;margin-top:22px;padding:4px 4px 10px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:#6d9693 transparent}
-.dia{flex:0 0 60px;border:1px solid #49767a;background:transparent;color:#fff;border-radius:10px;padding:8px 0;display:grid;justify-items:center;line-height:1.15}
-.dia span{font-size:.85rem;color:#d3e4e1}
+.abre p{color:#cfdcdc;margin-top:8px;max-width:60ch}
+.dias{display:flex;gap:6px;overflow-x:auto;margin-top:22px;padding:4px 4px 10px;margin-inline:-4px;scrollbar-width:thin;scrollbar-color:#6b888c transparent}
+.dia{flex:0 0 60px;border:1px solid #46666c;background:transparent;color:#fff;border-radius:10px;padding:8px 0;display:grid;justify-items:center;line-height:1.15}
+.dia span{font-size:.85rem;color:#cfdcdc}
 .dia b{font-size:1.4rem}
 .dia.fds{background:var(--pinho2)}
 .dia[aria-pressed=true]{background:var(--bola);border-color:var(--bola);color:var(--tinta)}
@@ -83,9 +85,9 @@ button{cursor:pointer}
 .busca label{display:grid;gap:4px;font-size:.95rem}
 .busca input,.busca select{background:#fff;color:var(--tinta)}
 
-input,select{border:1px solid #8aa5a1;border-radius:8px;padding:10px 12px;min-height:44px;background:#fff;width:100%}
+input,select{border:1px solid #91a3a5;border-radius:8px;padding:10px 12px;min-height:48px;background:#fff;width:100%}
 input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--pinho)}
-.bt{border:1px solid var(--pinho);background:#fff;color:var(--pinho);border-radius:8px;padding:9px 16px;min-height:44px;font-weight:600}
+.bt{border:1px solid var(--pinho);background:#fff;color:var(--pinho);border-radius:8px;padding:9px 16px;min-height:48px;font-weight:600}
 .bt:hover{background:var(--fundo)}
 .bt.pri{background:var(--pinho);color:#fff}
 .bt.pri:hover{background:var(--pinho2)}
@@ -99,7 +101,7 @@ main{padding-bottom:64px}
 .cab p{margin-top:4px}
 
 .grade{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px}
-.esp{flex:1 1 340px;min-width:0;border:0;background:var(--papel);text-align:left;padding:0;border-radius:4px;overflow:hidden;display:flex;flex-direction:column}
+.esp{flex:1 1 340px;min-width:0;border:0;background:var(--papel);text-align:left;padding:0;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .esp.largo{flex:2 1 560px}
 .esp .planta{height:138px;width:100%;display:block}
 .esp:hover .planta{filter:brightness(1.08)}
@@ -108,21 +110,21 @@ main{padding-bottom:64px}
 .esp.cheio .planta{filter:grayscale(.85) opacity(.55)}
 .regua{display:flex;gap:2px;margin-top:9px}
 .regua i{flex:1;height:9px;background:var(--cor)}
-.regua i.oc{background:#d3dedc}
+.regua i.oc{background:#e0e5e4}
 .reguatxt{display:flex;justify-content:space-between;font-size:.85rem;color:var(--suave)}
 
-.lista{background:var(--papel);border-radius:4px;margin-top:14px}
+.lista{overflow:hidden;background:var(--papel);border-radius:14px;margin-top:14px}
 .item{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;padding:14px 16px;border-top:1px solid var(--linha)}
 .item:first-child{border-top:0}
 .data{border-left:5px solid var(--cor);padding-left:10px;line-height:1.1}
 .data b{font-size:1.55rem;display:block}
 .data span{font-size:.9rem}
-.selo{display:inline-block;border-radius:4px;padding:1px 8px;font-size:.9rem;font-weight:500;background:#d9e8e4}
-.selo.am{background:#fbe7a8}.selo.ve{background:#f3d5d0;color:#7d1c16}
-.vazio{background:var(--papel);border-radius:4px;padding:28px 20px;margin-top:14px}
+.selo{display:inline-block;border-radius:4px;padding:1px 8px;font-size:.9rem;font-weight:500;background:#dfeae4}
+.selo.am{background:#f5e9cf}.selo.ve{background:#f3d5d0;color:#7d1c16}
+.vazio{background:var(--papel);border-radius:14px;padding:28px 20px;margin-top:14px}
 .vazio .bt{margin-top:14px}
 
-.mapa{background:var(--papel);overflow:auto;border-radius:4px;max-height:74vh}
+.mapa{background:var(--papel);overflow:auto;border-radius:14px;max-height:74vh}
 .mapa .in{min-width:940px}
 .ml{display:grid;grid-template-columns:172px 1fr;border-top:1px solid var(--linha)}
 .ml .nome{position:sticky;left:0;background:#fff;z-index:2;padding:7px 12px;border-right:1px solid var(--linha);font-weight:500;font-size:.95rem;border-left:5px solid var(--cor)}
@@ -134,7 +136,7 @@ main{padding-bottom:64px}
 .blc{position:absolute;top:3px;bottom:3px;border:0;border-radius:3px;background:var(--cor);color:#fff;text-align:left;padding:0 7px;font-size:.88rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .blc:hover{filter:brightness(1.15);z-index:1}
 .blc.bloq{color:var(--tinta);background:repeating-linear-gradient(135deg,#d5dedc 0 7px,#eaf0ee 7px 14px)}
-.agora{position:absolute;top:0;bottom:0;width:2px;background:#d01f1f;pointer-events:none}
+.agora{position:absolute;top:0;bottom:0;width:2px;background:#b0443b;pointer-events:none}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:12px 0;font-size:.95rem}
 .leg i{display:inline-block;width:14px;height:14px;background:var(--cor);margin-right:6px;vertical-align:-2px;border-radius:2px}
 
@@ -142,17 +144,17 @@ main{padding-bottom:64px}
 .filtros label{display:grid;gap:4px;font-size:.95rem;flex:0 1 180px}
 .filtros label.g{flex:1 1 240px}
 .so{display:none}
-.tab{background:var(--papel);border-radius:4px;overflow-x:auto;margin-top:14px}
+.tab{background:var(--papel);border-radius:14px;overflow-x:auto;margin-top:14px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--linha);vertical-align:middle}
 thead th{border-top:0;font-weight:600;color:var(--suave);white-space:nowrap}
 td.r,th.r{text-align:right}
-.barra{height:14px;background:#dfe9e7;min-width:120px}
+.barra{height:14px;background:#e6ebea;min-width:120px}
 .barra i{display:block;height:100%;background:var(--pinho2)}
 .resumo{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:1.05rem}
 .resumo b{font-size:1.25rem}
 
-dialog{border:0;padding:0;width:min(560px,100%);max-height:92dvh;border-radius:10px;color:var(--tinta);background:#fff}
+dialog{border:0;padding:0;width:min(580px,100%);max-height:92dvh;border-radius:18px;color:var(--tinta);background:#fff}
 dialog::backdrop{background:rgba(8,32,34,.62)}
 .dlg{padding:20px 22px 24px}
 .dlgt{display:flex;justify-content:space-between;gap:16px;align-items:start}
@@ -161,16 +163,16 @@ dialog::backdrop{background:rgba(8,32,34,.62)}
 fieldset{border:0;padding:0;margin:16px 0 0}
 legend{font-weight:500;padding:0;margin-bottom:6px}
 .ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
-.op{border:1px solid #8aa5a1;background:#fff;border-radius:6px;min-height:44px;padding:4px 6px;font-weight:500}
+.op{border:1px solid #91a3a5;background:#fff;border-radius:6px;min-height:48px;padding:4px 6px;font-weight:500}
 .op[aria-pressed=true]{background:var(--pinho);border-color:var(--pinho);color:#fff}
 .op[disabled]{background:#eef2f1;border-color:#e0e8e6;color:#6d8280;text-decoration:line-through;cursor:not-allowed}
-.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dois{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .conta{background:var(--fundo);border-radius:6px;padding:12px 14px;margin-top:18px}
 .conta div{display:flex;justify-content:space-between;gap:12px}
 .conta .tot{font-size:1.25rem;font-weight:700}
 .err:empty{display:none}
 .abas{display:flex;flex-wrap:wrap;gap:6px}
-.abas button{border:1px solid var(--pinho);background:#fff;color:var(--pinho);border-radius:8px;padding:9px 16px;min-height:44px;font-weight:600}
+.abas button{border:1px solid var(--pinho);background:#fff;color:var(--pinho);border-radius:8px;padding:9px 16px;min-height:48px;font-weight:600}
 .abas button[aria-pressed=true]{background:var(--pinho);color:#fff}
 .sem{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .sem label{display:grid;justify-items:center;gap:2px;padding:6px 0;font-size:.95rem}
@@ -188,15 +190,20 @@ legend{font-weight:500;padding:0;margin-bottom:6px}
   .nav button[aria-current=page]{box-shadow:inset 0 4px var(--bola)}
   .topo .miolo{justify-content:space-between;gap:10px}
   .perfil button{padding:6px 11px}
-  .marca{font-size:1.15rem}
+  .marca{font-size:1.25rem}
   .topo .miolo{gap:6px}
-  .clube{grid-template-columns:1fr 1fr;grid-auto-rows:124px;gap:8px;padding:8px;grid-template-areas:"campo campo" "sint soc" "ten ten" "are poli" "gin gou" "chu chu" "lago lago" "cen cen" "fes vip" "ara ara"}
+  .clube{grid-template-columns:1fr 1fr;grid-auto-rows:146px;gap:8px;padding:8px;grid-template-areas:"campo campo" "sint soc" "ten ten" "are poli" "gin gou" "chu chu" "lago lago" "cen cen" "fes vip" "ara ara"}
   .prog{grid-template-columns:1fr}
   .sec2{margin-top:44px}
+  .lug span{padding-inline:10px}
+  .lug b{font-size:.92rem}
+  .dlg{padding-inline:18px}
+  .dois input{padding-inline:8px;min-width:0}
+  .dois:has([type=date]){grid-template-columns:minmax(0,1fr)}
   .grade{gap:12px}
   .esp,.esp.largo{flex:1 1 100%}
   .cb{display:none}
-  .nav:has(button:nth-child(6)) button{flex:1 1 auto;font-size:.82rem;padding-inline:0}
+  .nav:has(button:nth-child(6)) button{flex:1 1 auto;font-size:.8rem;padding-inline:0}
   .esp .planta{height:104px}
   .item{grid-template-columns:56px 1fr;gap:12px}
   .item>.bt{grid-column:2;justify-self:start}
@@ -357,18 +364,18 @@ const quando=o=>E(o.g).modo==='dia'&&o.st!=='bloq'?'dia inteiro':hh(o.s)+' às '
 
 /* ---------- plantas vistas de cima ---------- */
 function planta(k){
-  const l='fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"';
-  const R=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" ${l}/>`,L=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" ${l}/>`,C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" ${l}/>`;
+  const l='fill="none" stroke="#f6ecd9" stroke-width="1.1" opacity=".92"';
+  const R=(x,y,w,h,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${l}/>`,L=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" ${l}/>`,C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" ${l}/>`,B=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}"/>`;
   let bg,x='';
-  if(k==='campo'){bg='#2f7d4f';for(let i=0;i<10;i+=2)x+=`<rect x="${i*30-50}" width="30" height="100" fill="#37895a"/>`;x+=R(35,12,130,76)+L(100,12,100,88)+C(100,50,12)+R(35,30,20,40)+R(145,30,20,40)+R(35,40,8,20)+R(157,40,8,20)}
-  else if(k==='quadra'){bg='#b0502d';x=`<rect x="45" y="18" width="110" height="64" fill="#c8683f"/>`+R(45,18,110,64)+L(100,18,100,82)+C(100,50,10)+`<path d="M45 28a22 22 0 0 1 0 44M155 28a22 22 0 0 0 0 44" ${l}/>`}
-  else if(k==='tenis'){bg='#a34a2a';const q=(o,c)=>`<rect x="${o-8}" y="16" width="86" height="68" fill="${c}"/>`+R(o,25,70,50)+L(o,32,o+70,32)+L(o,68,o+70,68)+L(o+35,21,o+35,79)+L(o+17,32,o+17,68)+L(o+53,32,o+53,68)+L(o+17,50,o+53,50);x=q(19,'#bd5c38')+q(111,'#bd5c38')}
-  else if(k==='areia'){bg='#c79f57';x=`<rect x="40" y="16" width="120" height="68" fill="#dcb970"/>`+R(52,26,96,48)+L(100,20,100,80)}
-  else if(k.startsWith('churras')){bg='#4b5a3c';const n=k==='churras'?5:3;
-    for(const[a,b,r]of[[8,12,15],[60,88,17],[112,8,14],[190,86,18],[-20,70,18],[165,6,12],[225,20,17],[20,92,12]])x+=`<circle cx="${a}" cy="${b}" r="${r}" fill="#5d7049"/><circle cx="${a}" cy="${b}" r="${r*.35}" fill="#4b5a3c"/>`;
-    const w=200/n;for(let i=0;i<n;i++){const o=i*w+w/2-15;x+=`<rect x="${o}" y="33" width="30" height="34" fill="#8a6a50"/><rect x="${o+3}" y="36" width="24" height="7" fill="#2f2620"/><rect x="${o+5}" y="38" width="20" height="3" fill="#f08a3c"/><rect x="${o+9}" y="48" width="12" height="14" fill="#e9d9c4"/>`}}
-  else{bg='#1d5c96';const n=+k.slice(1),co=n>8?6:n===6?3:n>4?4:n;const ro=n/co;x=`<rect x="22" y="10" width="156" height="80" fill="#2a6ba7" stroke="#fff" stroke-width="2"/><path d="M90 90h20" stroke="#1d5c96" stroke-width="4"/>`;
-    for(let i=0;i<n;i++){const X=22+156/co*(i%co+.5),Y=10+80/ro*(Math.floor(i/co)+.5);x+=`<rect x="${X-6}" y="${Y-6}" width="12" height="12" fill="#fff"/>`;for(const[a,b]of[[0,-10],[0,10],[-10,0],[10,0]])x+=`<circle cx="${X+a}" cy="${Y+b}" r="2.4" fill="#bcd6ee"/>`}}
+  if(k==='campo'){bg='#4d7561';x=B(29,8,142,84,'#5a836e')+R(35,14,130,72)+L(100,14,100,86)+C(100,50,12)+R(35,30,20,40)+R(145,30,20,40)+R(35,40,8,20)+R(157,40,8,20)}
+  else if(k==='quadra'){bg='#96604d';x=B(39,12,122,76,'#a66f5b')+R(45,18,110,64)+L(100,18,100,82)+C(100,50,10)+`<path d="M45 28a22 22 0 0 1 0 44M155 28a22 22 0 0 0 0 44" ${l}/>`}
+  else if(k==='tenis'){bg='#96604d';const q=o=>B(o-8,16,86,68,'#a66f5b')+R(o,25,70,50)+L(o,32,o+70,32)+L(o,68,o+70,68)+L(o+35,21,o+35,79)+L(o+17,32,o+17,68)+L(o+53,32,o+53,68)+L(o+17,50,o+53,50);x=q(19)+q(111)}
+  else if(k==='areia'){bg='#96604d';x=B(40,14,120,72,'#bf9c78')+R(52,26,96,48)+L(100,20,100,80)}
+  else if(k.startsWith('churras')){bg='#6b5d52';const n=k==='churras'?5:3,w=200/n;
+    for(const[a,b,r]of[[8,10,14],[62,92,15],[112,4,12],[190,90,16],[-20,72,16],[168,6,11],[222,22,15]])x+=`<circle cx="${a}" cy="${b}" r="${r}" fill="#7a6b5f"/>`;
+    for(let i=0;i<n;i++){const o=i*w+w/2;x+=R(o-14,32,28,36,3)+L(o-9,41,o+9,41)+L(o-9,45,o+9,45)+R(o-6,52,12,10,1)}}
+  else{bg='#4a6780';const n=+k.slice(1),co=n>8?6:n===6?3:n>4?4:n,ro=n/co;x=B(22,10,156,80,'#587790')+R(22,10,156,80,3);
+    for(let i=0;i<n;i++){const X=22+156/co*(i%co+.5),Y=10+80/ro*(Math.floor(i/co)+.5);x+=C(X,Y,6);for(const[a,b]of[[0,-10.5],[0,10.5],[-10.5,0],[10.5,0]])x+=`<circle cx="${X+a}" cy="${Y+b}" r="1.7" fill="#f6ecd9"/>`}}
   return `<svg class="planta" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" style="background:${bg}" aria-hidden="true">${x}</svg>`;
 }
 
@@ -392,8 +399,8 @@ reservar(){
   let dias='';for(let k=0;k<21;k++){const d=mais(HOJE,k),w=dt(d).getDay();dias+=`<button class="dia ${w%6===0?'fds':''}" data-a="dia" data-v="${d}" aria-pressed="${d===V.dia}" aria-label="${longo(d)}"><span>${k?sem(d):'hoje'}</span><b>${dt(d).getDate()}</b><span>${fmt(d,{month:'short'}).replace('.','')}</span></button>`}
   const lista=S.esp.filter(g=>!V.cat||g.cat===V.cat),cabe=lista.filter(g=>g.cap>=V.n&&!g.fechado);
   const fora=lista.length-cabe.length;
-  let h=`<section class="abre escuro"><div class="miolo"><h1>O que está livre ${V.dia===HOJE?'hoje':(dt(V.dia).getDay()%6?'na ':'no ')+fmt(V.dia,{weekday:'long',day:'numeric',month:'long'})}</h1>
-  <p>Escolha o dia e quantas pessoas vão. Só aparece o que comporta o seu grupo.</p>
+  let h=`<section class="abre escuro"><div class="miolo"><h1>Espaços livres ${V.dia===HOJE?'hoje':(dt(V.dia).getDay()%6?'na ':'no ')+fmt(V.dia,{weekday:'long',day:'numeric',month:'long'})}</h1>
+  <p>Diga o dia e o tamanho do grupo. Mostramos só os espaços em que todos cabem.</p>
   <div class="dias" role="group" aria-label="Dia">${dias}</div>
   <div class="busca"><label>Outra data<input type="date" data-c="dia" value="${V.dia}" min="${HOJE}"></label>
   <label>Pessoas<input type="number" inputmode="numeric" min="1" max="300" data-c="n" value="${V.n}" style="width:110px"></label>
@@ -671,9 +678,9 @@ Object.assign(A,{
 
 /* ---------- site público e login de demonstração ---------- */
 const AGENDA=[
- ['Fim de ano no clube','Programação especial para os associados.','Dezembro'],
- ['Réveillon 2027','A virada do ano no clube.','31 de dezembro'],
- ['Colônia de férias','Recreação para as crianças, com professores na chegada e na saída.','2027'],
+ ['Fim de ano no clube','Dias de programação especial para você e sua família.','Dezembro'],
+ ['Réveillon 2027','Comece o ano novo entre amigos, aqui no clube.','31 de dezembro'],
+ ['Colônia de férias','Férias com brincadeiras e professores por perto, da chegada à saída.','2027'],
  ['Excursão a Machu Picchu','Nove dias e oito noites pela antiga capital inca.','2027'],
  ['Excursão a Bariloche','Sete dias de passeios pela Patagônia argentina.','2027'],
  ['Batel Run','Corrida de rua com inscrição pelo clube.','2027']];
@@ -692,12 +699,12 @@ const noSite=()=>V.tela==='inicio'||V.tela==='login';
 const hojeTxt=g=>{if(g.fechado)return 'Fechado';
   if(g.modo==='dia'){const n=g.un.filter((_,i)=>livreD(g,i,HOJE)).length;return g.un.length>1?(n?pl(n,'livre hoje','livres hoje'):'Lotado hoje'):n?'Livre hoje':'Reservado hoje'}
   let n=0;for(let h=ABRE;h<FECHA;h++)if(g.un.some((_,i)=>livreH(g,i,HOJE,h)))n++;return n?pl(n,'horário hoje','horários hoje'):'Sem horário hoje'};
-const LAGO=`<svg class="planta" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="200" height="100" fill="#5d8a4c"/><path d="M34 52c0-26 34-36 68-32s72 8 66 34-40 30-74 28-60-6-60-30z" fill="#5aa5b8" stroke="#dcb970" stroke-width="5"/><path d="M70 42q8-5 16 0M108 58q8-5 16 0M84 64q6-4 12 0" fill="none" stroke="#d6edf2" stroke-width="2"/></svg>`;
-T.inicio=()=>`<section class="abre escuro site"><div class="miolo"><h1>Seu clube, visto de cima</h1><p>Toque em um espaço para ver capacidade, valor e o que está livre hoje.</p><div class="acoes"><button class="bt am" data-a="entrar">${V.logado?'Ir para as reservas':'Entrar para reservar'}</button></div></div></section>
- <div class="miolo"><section id="mapa-clube" tabindex="-1" aria-label="Mapa do clube"><div class="clube">${S.esp.map(g=>`<button class="lug" style="grid-area:${g.id}" data-a="lugar" data-v="${g.id}">${planta(g.pl)}<span><b>${esc(g.nome)}</b><small>${hojeTxt(g)}</small></span></button>`).join('')}<button class="lug" style="grid-area:lago" data-a="lugar" data-v="lago">${LAGO}<span><b>Lago e área verde</b><small>Pescaria aos sábados</small></span></button></div><p class="muted" style="margin-top:10px">Mapa ilustrativo, fora de escala. A disponibilidade é fictícia.</p></section>
- <section id="agenda" class="sec2" tabindex="-1"><h2 class="gr">Próximos programas</h2><div class="lista">${AGENDA.map(([t,p,q])=>`<div class="prog"><b>${q}</b><div><h3>${t}</h3><p class="muted">${p}</p></div></div>`).join('')}</div></section>
- <section id="aulas" class="sec2" tabindex="-1"><h2 class="gr">O que tem no clube em cada dia</h2><div class="abas" role="group" aria-label="Dia da semana">${[1,2,3,4,5,6,0].map(d=>`<button data-a="diaA" data-v="${d}" aria-pressed="${V.diaA===d}">${cap(SEMANA[d])}</button>`).join('')}</div><div class="lista">${AULAS.filter(a=>a[0].includes(V.diaA)).map(a=>`<div class="prog"><b>${a[2]}</b><div><h3>${a[1]}</h3><p class="muted">${a[3]}. ${a[4]}.</p></div></div>`).join('')}</div></section>
- <section id="contato" class="sec2" tabindex="-1"><h2 class="gr">Visite ou fale com o clube</h2><div class="cont"><div><h3>Endereço</h3><p>Rua Eduardo Sprada, 6447<br>Cidade Industrial, Curitiba</p></div><div><h3>Escritório</h3><p>Durante a semana, 9h às 21h30<br>Fins de semana e feriados, 9h às 18h<br><a href="tel:+554133178990">(41) 3317-8990</a></p></div><div><h3>Portaria</h3><p><a href="tel:+554134055999">(41) 3405-5999</a></p></div></div></section></div>
+const LAGO=`<svg class="planta" viewBox="0 0 200 100" preserveAspectRatio="xMidYMid meet" style="background:#3f6b72" aria-hidden="true"><path d="M34 52c0-26 34-36 68-32s72 8 66 34-40 30-74 28-60-6-60-30z" fill="#4e7e86" stroke="#f6ecd9" stroke-width="1.1"/><path d="M70 42q8-5 16 0M108 58q8-5 16 0M84 66q6-4 12 0" fill="none" stroke="#f6ecd9" stroke-width="1.1"/></svg>`;
+T.inicio=()=>`<section class="abre escuro site"><div class="miolo"><h1>Encontre seu lugar no clube</h1><p>Campos, quadras, churrasqueiras e salões em meio ao verde. Toque em um espaço para conhecer e reservar.</p><div class="acoes"><button class="bt am" data-a="entrar">${V.logado?'Ir para as reservas':'Reservar um espaço'}</button></div></div></section>
+ <div class="miolo"><section id="mapa-clube" tabindex="-1" aria-label="Mapa do clube"><div class="clube">${S.esp.map(g=>`<button class="lug" style="grid-area:${g.id};--cor:var(--${g.cat})" data-a="lugar" data-v="${g.id}">${planta(g.pl)}<span><b>${esc(g.id==="poli"?"Poliesportiva":g.nome)}</b><small>${hojeTxt(g)}</small></span></button>`).join('')}<button class="lug" style="grid-area:lago;--cor:#3f6b72" data-a="lugar" data-v="lago">${LAGO}<span><b>Lago e área verde</b><small>Pescaria aos sábados</small></span></button></div><p class="muted" style="margin-top:10px">Mapa ilustrativo, fora de escala. A disponibilidade é fictícia.</p></section>
+ <section id="agenda" class="sec2" tabindex="-1"><h2 class="gr">O que vem por aí</h2><div class="lista">${AGENDA.map(([t,p,q])=>`<div class="prog"><b>${q}</b><div><h3>${t}</h3><p class="muted">${p}</p></div></div>`).join('')}</div></section>
+ <section id="aulas" class="sec2" tabindex="-1"><h2 class="gr">Atividades da semana</h2><div class="abas" role="group" aria-label="Dia da semana">${[1,2,3,4,5,6,0].map(d=>`<button data-a="diaA" data-v="${d}" aria-pressed="${V.diaA===d}">${cap(SEMANA[d])}</button>`).join('')}</div><div class="lista">${AULAS.filter(a=>a[0].includes(V.diaA)).map(a=>`<div class="prog"><b>${a[2]}</b><div><h3>${a[1]}</h3><p class="muted">${a[3]}. ${a[4]}.</p></div></div>`).join('')}</div></section>
+ <section id="contato" class="sec2" tabindex="-1"><h2 class="gr">Fale com o clube</h2><div class="cont"><div><h3>Endereço</h3><p>Rua Eduardo Sprada, 6447<br>Cidade Industrial, Curitiba</p></div><div><h3>Escritório</h3><p>Durante a semana, 9h às 21h30<br>Fins de semana e feriados, 9h às 18h<br><a href="tel:+554133178990">(41) 3317-8990</a></p></div><div><h3>Portaria</h3><p><a href="tel:+554134055999">(41) 3405-5999</a></p></div></div></section></div>
  <footer class="pe escuro"><div class="miolo"><p>Proposta de novo visual, sem vínculo oficial. Horários e valores vieram do site do clube em dezembro de 2026 e podem mudar.</p></div></footer>`;
 T.login=()=>`<div class="miolo"><form class="login" id="flogin" autocomplete="off" novalidate><h1>Entrar</h1><p class="aten"><b>Login de demonstração.</b> Digite qualquer coisa. Não use sua senha verdadeira: nada do que você digitar aqui é conferido, salvo ou enviado.</p>
  <label class="campo">Usuário fictício<input id="lu" autocomplete="off" maxlength="40" placeholder="Ex.: teste"></label><label class="campo">Senha fictícia<input id="ls" type="password" autocomplete="off" maxlength="40" placeholder="Ex.: 1234"></label>
